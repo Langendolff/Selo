@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Selo
+GenericName=Email
+Comment=Separa o seu Gmail com IA local e entrega só o que importa
+Exec=selo app
+Icon=selo
+Terminal=false
+Categories=Network;Email;
+Keywords=gmail;triagem;correio;
+StartupWMClass=selo

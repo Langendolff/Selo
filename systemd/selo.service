@@ -1,0 +1,11 @@
+[Unit]
+Description=Selo: aprender, triar e resumir o Gmail (IA local no Ollama)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/selo diario
+StandardOutput=append:%h/.local/share/selo/diario.log
+StandardError=append:%h/.local/share/selo/diario.log
+TimeoutStartSec=2h

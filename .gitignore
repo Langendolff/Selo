@@ -1,0 +1,7 @@
+/target/
+*.db
+*.db-journal
+config.json
+resumos/
+diario.log
+graphify-out/

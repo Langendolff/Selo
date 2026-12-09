@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selo</title>
+<link rel="icon" href="/marca.svg">
+<style>
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url("/fonts/dmsans-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url("/fonts/dmsans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"DM Serif Display";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/dmserifdisplay-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --chao:#F4EEE2;--cartao:#FFFFFF;--sup:#EBE4D6;--sup2:#F8F4EC;--borda:#DDD5C6;--borda2:#CBC1AF;
+  --tx:#17263A;--tx2:#4F5D6E;--tx3:#5E6B7A;
+  --acao:#1F4E79;--acao-h:#183F63;--acao-viva:#2F6FAE;--acao-fundo:#DCE7F2;--acao-tx:#1F4E79;--carimbo:#D2462F;
+  --manter:#2F6B3F;--manter-f:#E4EFE2;--arquivar:#7A5A2E;--arquivar-f:#F1E7D6;--lixeira:#93323E;--lixeira-f:#F6E1E3;
+  --serifa:"DM Serif Display",Georgia,serif;
+  --r-s:10px;--r-m:14px;--r-l:20px;
+  --sombra:0 1px 2px rgba(23,38,58,.06),0 6px 18px -8px rgba(23,38,58,.14);
+  --sombra-alta:0 2px 4px rgba(23,38,58,.08),0 18px 40px -12px rgba(23,38,58,.28);
+  --mola:cubic-bezier(.34,1.4,.64,1);--sai:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 "DM Sans",system-ui,sans-serif;background:var(--chao);color:var(--tx);overflow:hidden;
+  display:grid;grid-template-columns:248px minmax(360px,440px) minmax(0,1fr);gap:14px;padding:14px;-webkit-font-smoothing:antialiased}
+body.larga{grid-template-columns:248px minmax(0,1fr)}
+body.larga #col{display:none}
+::selection{background:#CFE0F2;color:var(--tx)}
+input,textarea,select,button{font:inherit;color:inherit;caret-color:var(--acao)}
+input[type=checkbox]{accent-color:var(--acao);width:16px;height:16px;vertical-align:-3px}
+:focus-visible{outline:2px solid var(--acao-viva);outline-offset:2px}
+*{scrollbar-width:thin;scrollbar-color:var(--borda2) transparent}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--borda);background:var(--cartao);border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;
+  transition:transform .35s var(--mola),background .15s,border-color .15s,box-shadow .15s}
+.btn:hover{border-color:var(--borda2);background:var(--sup2)}
+.btn:active{transform:scale(.96);transition-duration:.08s}
+.btn.pri{background:var(--acao);border-color:var(--acao);color:#fff;box-shadow:0 1px 2px rgba(15,40,70,.2),0 6px 14px -6px rgba(31,78,121,.45)}
+.btn.pri:hover{background:var(--acao-h);border-color:var(--acao-h)}
+.btn.perigo{color:var(--lixeira);border-color:var(--lixeira-f)}
+.btn.perigo:hover{background:var(--lixeira-f);border-color:var(--lixeira)}
+.btn.fant{border-color:transparent;background:none;color:var(--tx2)}
+.btn.fant:hover{background:var(--sup);color:var(--tx)}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.btn[hidden]{display:none!important}
+.btn.so-icone{padding:8px}
+.link{color:var(--acao);font-weight:700;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+
+/* barra lateral */
+#lado{display:flex;flex-direction:column;gap:4px;padding:6px 4px 0;min-height:0}
+.marca{display:flex;align-items:center;gap:10px;font-family:var(--serifa);font-weight:400;font-size:24px;letter-spacing:0;padding:4px 10px 14px;color:var(--tx);text-decoration:none}
+.marca img{width:34px;height:34px}
+#escrever{justify-content:center;padding:12px;font-size:15px;border-radius:14px;margin:0 4px 12px}
+#nav{overflow:auto;min-height:0;flex:1;mask-image:linear-gradient(#000 calc(100% - 28px),transparent);display:flex;flex-direction:column;gap:2px;padding:0 4px 8px}
+.item{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;padding:8px 12px;border-radius:12px;text-align:left;cursor:pointer;color:var(--tx2);font-weight:600;transition:background .15s,color .15s}
+.item:hover{background:var(--sup);color:var(--tx)}
+.item.on{background:var(--cartao);color:var(--tx);font-weight:800;box-shadow:var(--sombra)}
+.item.on svg{color:var(--acao)}
+.item .nome{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .cont{font-size:12px;font-weight:800;color:var(--tx2);background:var(--sup);border-radius:99px;padding:1px 8px}
+.grupo{font-size:12px;font-weight:800;color:var(--tx3);margin:16px 12px 4px}
+#modoCard{background:var(--cartao);border-radius:var(--r-l);padding:14px;margin:8px 4px 0;box-shadow:var(--sombra);display:flex;flex-direction:column;gap:10px}
+.modo-l{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modo-l b{font-size:14px}
+.modo-txt{font-size:13px;color:var(--tx2);line-height:1.4}
+.chave{position:relative;width:44px;height:26px;border-radius:99px;background:var(--borda2);border:0;cursor:pointer;flex:none;transition:background .2s}
+.chave::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .35s var(--mola)}
+.chave[aria-checked="true"]{background:var(--lixeira)}
+.chave[aria-checked="true"]::after{transform:translateX(18px)}
+.rodando{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--acao-tx);font-weight:700}
+.rodando i{width:8px;height:8px;border-radius:50%;background:var(--acao-viva);animation:pulso 1.2s ease-in-out infinite}
+.prog{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--tx2)}
+.prog-trilho{height:8px;border-radius:99px;background:var(--sup);overflow:hidden}
+.prog-trilho i{display:block;height:100%;border-radius:99px;background:var(--acao-viva);transition:width .4s var(--sai)}
+.prog-falha{color:var(--lixeira);font-weight:700}
+@keyframes pulso{50%{opacity:.25}}
+
+/* coluna da lista */
+#col{display:flex;flex-direction:column;min-height:0;gap:10px}
+.cab-col{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 6px 0}
+.cab-col h1{margin:0;font-size:26px;font-family:var(--serifa);font-weight:400;letter-spacing:-.015em;line-height:1.15}
+.cab-col span{color:var(--tx2);font-size:13px;font-weight:600}
+.busca{display:flex;align-items:center;gap:8px;background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:0 12px;transition:border-color .15s,box-shadow .15s}
+.busca:focus-within{border-color:var(--acao-viva);box-shadow:0 0 0 3px #D6E4F3}
+.busca svg{color:var(--tx3)}
+.busca input{flex:1;border:0;background:none;padding:10px 0;outline:0}
+.busca input::placeholder,textarea::placeholder,.campo input::placeholder{color:var(--tx3)}
+.pilulas{display:flex;gap:6px;flex-wrap:wrap}
+.pil{border:1px solid var(--borda);background:var(--cartao);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--tx2);cursor:pointer;transition:background .15s,color .15s,transform .3s var(--mola)}
+.pil:hover{color:var(--tx);border-color:var(--borda2)}
+.pil:active{transform:scale(.95)}
+.pil.on{background:var(--tx);border-color:var(--tx);color:var(--chao)}
+.pil .num{opacity:.7;margin-left:3px}
+#lista{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px 4px 14px;margin:0 -4px}
+.msg{position:relative;display:grid;grid-template-columns:38px 1fr auto;gap:4px 12px;background:var(--cartao);border:1px solid transparent;border-radius:var(--r-l);padding:13px 15px;cursor:pointer;text-align:left;width:100%;
+  box-shadow:0 1px 2px rgba(74,48,28,.05);transition:box-shadow .2s,border-color .2s,transform .35s var(--mola)}
+.msg:hover{box-shadow:var(--sombra)}
+.msg:active{transform:scale(.985)}
+.msg.on{border-color:var(--acao-viva);box-shadow:0 0 0 3px #D6E4F3,var(--sombra)}
+.ava{grid-row:1/span 2;align-self:start;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--sup);color:var(--tx2);position:relative;overflow:hidden}
+/* a foto cobre a inicial só depois de carregar; sem foto, fica a inicial */
+.ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff;opacity:0;transition:opacity .2s}
+.ava img.ok{opacity:1}
+.msg .quem{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.msg .hora{font-size:12px;color:var(--tx3);font-weight:700;align-self:center}
+.msg .ass{grid-column:2/4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.msg .res{grid-column:2/4;font-size:13px;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msg .tags{grid-column:2/4;display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.msg.novo .quem,.msg.novo .ass{font-weight:800}
+.msg.novo .ava{background:#DCE7F2;color:var(--tx)}
+.msg.novo::after{content:"";position:absolute;top:18px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acao-viva)}
+.msg.novo .hora{margin-right:14px}
+/* seleção de vários emails: o avatar vira caixinha ao passar o mouse */
+.linha{position:relative}
+input.marcar{position:absolute;left:16px;top:14px;width:38px;height:38px;margin:0;z-index:1;appearance:none;-webkit-appearance:none;border-radius:50%;cursor:pointer;
+  border:2px solid var(--borda2);background:var(--cartao);opacity:0;transition:opacity .15s,background .15s,border-color .15s,transform .3s var(--mola)}
+input.marcar:active{transform:scale(.9)}
+.linha:hover input.marcar,input.marcar:focus-visible,body.selecionando input.marcar{opacity:1}
+input.marcar:checked{background:var(--acao) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center/20px;border-color:var(--acao)}
+.msg.marcada{background:#EEF3F9;border-color:var(--borda2)}
+#selbar{display:none;align-items:center;gap:4px;background:var(--tx);color:var(--chao);border-radius:14px;padding:5px 6px 5px 14px;animation:entra .3s var(--sai)}
+#selbar{flex-wrap:wrap}
+body.selecionando #selbar{display:flex}
+body.selecionando #pilulas{display:none}
+#selbar b{flex:1;font-size:14px;white-space:nowrap}
+#selbar .btn{color:var(--chao);padding:7px}
+#selbar .btn:hover{background:rgba(255,244,230,.14);color:#fff}
+#selbar .link{color:#CFE0F2;font-size:13px;margin-right:6px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--sup);color:var(--tx2);white-space:nowrap}
+.tag.acao{background:#F6D9D2;color:#8E2616}
+.tag.manter{background:var(--manter-f);color:var(--manter)}.tag.arquivar{background:var(--arquivar-f);color:var(--arquivar)}.tag.lixeira{background:var(--lixeira-f);color:var(--lixeira)}
+.mais{align-self:center;margin:6px 0}
+.vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--tx2);padding:40px 24px;min-height:200px}
+.vazio b{color:var(--tx);font-size:17px}
+.vazio p{margin:0;max-width:36ch}
+.esq{background:var(--cartao);border-radius:var(--r-l);height:86px;position:relative;overflow:hidden}
+/* esqueleto da barra lateral enquanto as pastas chegam do Gmail */
+.item-esq{display:flex;align-items:center;gap:11px;padding:10px 12px}
+.item-esq i,.item-esq span,.modo-esq i{display:block;position:relative;overflow:hidden;background:var(--borda);border-radius:6px}
+.item-esq i{width:18px;height:18px;flex:none;border-radius:5px}
+.item-esq span{height:12px}
+.grupo-esq{width:70px;height:10px;margin:18px 12px 6px;border-radius:5px;background:var(--borda);position:relative;overflow:hidden}
+.modo-esq{display:flex;flex-direction:column;gap:10px}
+.modo-esq i{height:12px}
+.item-esq i::after,.item-esq span::after,.grupo-esq::after,.modo-esq i::after,
+.esq::after,.carregando::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(244,238,226,.8),transparent);transform:translateX(-100%);animation:brilho 1.3s ease-in-out infinite}
+@keyframes brilho{to{transform:translateX(100%)}}
+
+/* painel de leitura */
+#ler{min-height:0;overflow:auto;background:var(--cartao);border-radius:24px;box-shadow:var(--sombra);display:flex;flex-direction:column}
+.ler-in{padding:22px 32px 32px;display:flex;flex-direction:column;gap:16px;max-width:900px;width:100%}
+.barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--cartao);padding:16px 32px 12px;z-index:2;border-bottom:1px solid var(--sup)}
+.barra .sp{flex:1}
+.assunto{margin:0;font-size:24px;font-family:var(--serifa);font-weight:400;letter-spacing:-.01em;line-height:1.25;text-wrap:balance}
+/* cartão da IA */
+.ia{background:var(--sup2);border:1px solid var(--borda);border-radius:var(--r-m);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ia-frase{display:flex;gap:10px;align-items:flex-start}
+.ia-frase svg{color:var(--acao);margin-top:2px}
+.ia-frase p{margin:0}
+.ia-frase small{display:block;color:var(--tx2);font-size:13px;margin-top:2px}
+.ia-corr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-left:28px}
+.ia-porque{margin:0;padding-left:28px;color:var(--tx2);font-size:13px;line-height:1.5}
+.ia-porque b{color:var(--tx)}
+/* cartão do que o email pede: fala do email, não da IA, por isso vem antes e fica à parte */
+.pede{background:var(--cartao);border:1px solid var(--borda);border-left:3px solid #8E2616;border-radius:var(--r-m);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.pede p{margin:0;font-size:16px;line-height:1.45;font-weight:600}
+.pede small{color:var(--tx3);font-size:12px}
+.seg{display:inline-flex;background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:9px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer;color:var(--tx2);transition:background .15s,color .15s,transform .3s var(--mola)}
+.seg button:hover{color:var(--tx);background:var(--sup2)}
+.seg button:active{transform:scale(.94)}
+.seg button.on.manter{background:var(--manter-f);color:var(--manter)}
+.seg button.on.arquivar{background:var(--arquivar-f);color:var(--arquivar)}
+.seg button.on.lixeira{background:var(--lixeira-f);color:var(--lixeira)}
+.sel{appearance:none;border:1px solid var(--borda);background:var(--cartao) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236F625A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;border-radius:12px;padding:6px 32px 6px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.ordenar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:8px 0;color:var(--tx2);font-size:12px;font-weight:700}
+#selbar .sel-lote{min-width:0;max-width:180px;background-color:var(--chao);color:var(--tx)}
+.conf{font-size:12px;color:var(--tx3);font-weight:700;margin-left:auto}
+/* cartas da conversa */
+.carta{border:1px solid var(--sup);border-radius:var(--r-m);padding:16px 18px}
+.carta+.carta{margin-top:-6px}
+.carta.recolhida{cursor:pointer;padding:12px 18px}
+.carta.recolhida .corpo,.carta.recolhida .para,.carta.recolhida details,.carta.recolhida .anexos{display:none}
+.carta .cab{display:flex;align-items:center;gap:12px}
+.carta .cab .ava{grid-row:auto}
+.carta .cab b{font-weight:800}
+.carta .cab .end{color:var(--tx3);font-size:13px}
+.carta .cab .dt{margin-left:auto;color:var(--tx3);font-size:13px;white-space:nowrap}
+.carta .para{color:var(--tx2);font-size:13px;margin:4px 0 0 50px}
+.corpo{white-space:pre-wrap;word-wrap:break-word;line-height:1.65;max-width:72ch;margin:14px 0 0 50px;font-size:15px}
+.corpo a{color:var(--acao);text-underline-offset:3px;word-break:break-all}
+/* email em HTML: iframe isolado, sem scripts; a altura acompanha o conteúdo */
+.html-box{margin:14px 0 0 50px}
+.html-box iframe{display:block;width:100%;height:120px;border:0;background:#fff}
+.aviso-img{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:13px;color:var(--tx2);background:var(--sup2);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.lnk{background:none;border:0;padding:0;color:var(--acao);font:inherit;font-weight:700;cursor:pointer;text-underline-offset:3px}
+.lnk:hover{text-decoration:underline}
+.formato{margin:10px 0 0 50px;font-size:13px}
+.carta.recolhida .html-box,.carta.recolhida .formato{display:none}
+details{margin:10px 0 0 50px;color:var(--tx2);font-size:13px}
+summary{cursor:pointer;font-weight:700}
+.anexos{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0 50px}
+.anexos a.tag{text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.anexos a.tag:hover,.anexos a.tag:focus-visible{background:var(--sup2);color:var(--acao)}
+.c-anexos{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
+.c-anexos .tag button{border:0;background:none;padding:0 0 0 2px;cursor:pointer;color:var(--tx3);display:inline-flex}
+.c-anexos .tag button:hover{color:var(--acao)}
+.compor.soltando{outline:2px dashed var(--acao);outline-offset:-6px}
+/* escrever */
+.compor{border:1px solid var(--borda);border-radius:var(--r-l);background:var(--cartao);box-shadow:var(--sombra-alta);display:flex;flex-direction:column;overflow:hidden;animation:entra .45s var(--sai)}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}}
+.compor .tit{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px;font-weight:800}
+.campo{display:flex;align-items:center;border-bottom:1px solid var(--sup);padding:0 16px}
+.campo label{width:64px;color:var(--tx3);font-size:13px;font-weight:700}
+.campo input{flex:1;border:0;background:none;padding:10px 0;outline:0}
+.pedido{display:flex;gap:8px;align-items:center;margin:12px 16px 0;background:var(--sup2);border:1px solid var(--borda);border-radius:14px;padding:5px 5px 5px 12px}
+.pedido svg{color:var(--acao)}
+.pedido input{flex:1;border:0;background:none;outline:0;padding:6px 0}
+.compor textarea{border:0;resize:vertical;min-height:200px;padding:14px 16px;line-height:1.6;outline:0;background:none}
+.escrevendo{margin:12px 16px 0;display:flex;flex-direction:column;gap:8px}
+.escrevendo i{display:block;height:12px;border-radius:6px;background:var(--sup);position:relative;overflow:hidden}
+.escrevendo i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff,transparent);transform:translateX(-100%);animation:brilho 1.2s ease-in-out infinite}
+.revela{animation:revela .7s var(--sai)}
+@keyframes revela{from{opacity:0;filter:blur(6px)}}
+.sugestao{margin:12px 16px 0;background:var(--sup2);border:1px dashed var(--borda2);border-radius:14px;padding:12px 14px;white-space:pre-wrap;line-height:1.6}
+.sugestao .ac{display:flex;gap:8px;margin-top:10px}
+.rodape{display:flex;align-items:center;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--sup);font-size:14px;color:var(--tx2)}
+.rodape .sp{flex:1}
+.rodape kbd{font:700 12px "DM Sans";background:var(--sup);border-radius:6px;padding:1px 6px}
+/* telas largas: regras, resumo, tarefas */
+.tela{padding:28px 36px;display:flex;flex-direction:column;gap:18px;max-width:980px}
+.tela h1{margin:0;font-size:28px;font-family:var(--serifa);font-weight:400;letter-spacing:-.015em}
+.tela .sub{margin:-10px 0 0;color:var(--tx2)}
+.bloco{border:1px solid var(--sup);border-radius:var(--r-l);padding:18px 20px}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form input{flex:1;min-width:240px;border:1px solid var(--borda);border-radius:12px;padding:8px 12px;background:var(--cartao);outline:0}
+.form input:focus{border-color:var(--acao-viva);box-shadow:0 0 0 3px #D6E4F3}
+.linha-config{display:flex;align-items:center;gap:10px;padding:9px 2px;color:var(--tx)}
+.linha-config+.linha-config{border-top:1px solid var(--sup)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:800;color:var(--tx3);padding:0 10px 8px}
+td{padding:10px;border-top:1px solid var(--sup)}
+td:last-child{text-align:right}
+.md h1{font-size:24px;margin:0 0 6px}.md h2{font-size:17px;margin:24px 0 8px}
+.md ul{padding-left:20px;margin:6px 0}.md li{margin:4px 0}.md p{margin:8px 0;max-width:72ch}
+.md code{font:700 12px "DM Sans";background:var(--sup);border-radius:6px;padding:1px 6px;color:var(--tx2)}
+.md hr{border:0;border-top:1px solid var(--sup);margin:20px 0}
+pre.log{margin:0;background:var(--tx);color:#F4EEE2;border-radius:var(--r-m);padding:16px 18px;font:13px/1.55 ui-monospace,monospace;max-height:56vh;overflow:auto;white-space:pre-wrap}
+.tarefas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tarefa{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--borda);border-radius:var(--r-m);background:var(--cartao);padding:14px;cursor:pointer;text-align:left;transition:transform .35s var(--mola),box-shadow .2s}
+.tarefa:hover{box-shadow:var(--sombra)}.tarefa:active{transform:scale(.97)}
+.tarefa b{display:flex;align-items:center;gap:8px}.tarefa svg{color:var(--acao)}
+.tarefa span{font-size:13px;color:var(--tx2)}
+.tarefa:disabled{opacity:.5;cursor:default}
+.numeros{display:flex;gap:28px;flex-wrap:wrap}
+.numeros div{display:flex;flex-direction:column}.numeros b{font-size:24px;font-family:var(--serifa);font-weight:400}.numeros span{font-size:13px;color:var(--tx2)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--tx);color:var(--chao);padding:10px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .4s var(--mola);box-shadow:var(--sombra-alta);max-width:80vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.voltar{display:none}
+@media (max-width:1180px){
+  body{grid-template-columns:72px minmax(320px,400px) minmax(0,1fr)}
+  body.larga{grid-template-columns:72px minmax(0,1fr)}
+  .marca span,.item .nome,.item .cont,.grupo,#modoCard .modo-txt,#modoCard .modo-l b,#escrever span{display:none}
+  .item{justify-content:center;padding:10px}
+  .item-esq{justify-content:center}.item-esq span,.grupo-esq{display:none}
+  .marca{justify-content:center;padding:4px 0 14px}
+  #escrever{padding:12px 0}
+  #modoCard{padding:10px;align-items:center}
+  #modoCard .btn span{display:none}
+  .barra .sec span{display:none}
+  .barra .sec{padding:8px}
+}
+@media (max-width:860px){
+  body{grid-template-columns:72px minmax(0,1fr)}
+  body.aberto #col{display:none}
+  body:not(.aberto):not(.larga) #ler{display:none}
+  .voltar{display:inline-flex}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* boas-vindas: primeira vez, sem conta configurada */
+#boasvindas{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--chao);padding:24px;overflow:auto}
+#boasvindas .caixa{width:min(520px,100%);background:var(--cartao);border:1px solid var(--borda);border-radius:var(--r-l);box-shadow:var(--sombra-alta);padding:28px 30px}
+#boasvindas h1{font:400 30px/1.15 var(--serifa);margin:10px 0 6px}
+#boasvindas p{color:var(--tx2);margin:0 0 14px}
+#boasvindas label{display:block;font-size:13px;font-weight:700;color:var(--tx3);margin:14px 0 5px}
+#boasvindas input,#boasvindas textarea{width:100%;border:1px solid var(--borda);border-radius:var(--r-s);background:var(--sup2);padding:9px 12px;outline:0}
+#boasvindas input:focus,#boasvindas textarea:focus{border-color:var(--acao-viva);background:var(--cartao)}
+#boasvindas textarea{resize:vertical;min-height:64px}
+#boasvindas .dica{font-size:13px;color:var(--tx3);margin-top:5px}
+#boasvindas .erro{color:var(--lixeira);font-weight:700;margin-top:14px;min-height:1em}
+#boasvindas .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#boasvindas code{background:var(--sup);border-radius:6px;padding:2px 6px;font-size:13px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+<symbol id="i-alerta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5M12 16.2v.1"/></symbol>
+<symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.49 1.09 6.33L12 17.31 6.31 20.3l1.09-6.33-4.6-4.49 6.36-.92z"/></symbol>
+<symbol id="i-enviar" viewBox="0 0 24 24"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.5 21.5l-4-8-8-4z"/></symbol>
+<symbol id="i-rascunho" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/></symbol>
+<symbol id="i-todos" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m21.5 7.5-9.5 6-9.5-6"/></symbol>
+<symbol id="i-spam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m5.3 5.3 13.4 13.4"/></symbol>
+<symbol id="i-lixeira" viewBox="0 0 24 24"><path d="M3.5 6h17M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6M18.5 6l-.9 13.1a2 2 0 0 1-2 1.9H8.4a2 2 0 0 1-2-1.9L5.5 6M10 10.5v6M14 10.5v6"/></symbol>
+<symbol id="i-arquivar" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="5" rx="1.5"/><path d="M4.5 8.5v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-10M10 12.5h4"/></symbol>
+<symbol id="i-rotulo" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol>
+<symbol id="i-ia" viewBox="0 0 24 24"><path d="M11 3.5l1.8 4.7 4.7 1.8-4.7 1.8L11 16.5l-1.8-4.7L4.5 10l4.7-1.8z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+<symbol id="i-regras" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><path d="m15 12 2.5 2.5L22 10"/></symbol>
+<symbol id="i-resumo" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 13h7M8.5 17h4.5"/></symbol>
+<symbol id="i-tarefas" viewBox="0 0 24 24"><path d="M21.5 12h-4l-3 8.5L9.5 3.5l-3 8.5h-4"/></symbol>
+<symbol id="i-lapis" viewBox="0 0 24 24"><path d="M12 20.5h8.5"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7.5 18.5l-4 1 1-4z"/></symbol>
+<symbol id="i-responder" viewBox="0 0 24 24"><path d="M9 17 4 12l5-5"/><path d="M20 18.5V16a4 4 0 0 0-4-4H4"/></symbol>
+<symbol id="i-todos-resp" viewBox="0 0 24 24"><path d="M7.5 17l-5-5 5-5"/><path d="M12.5 17l-5-5 5-5"/><path d="M21.5 18.5V16a4 4 0 0 0-4-4h-10"/></symbol>
+<symbol id="i-encaminhar" viewBox="0 0 24 24"><path d="m15 17 5-5-5-5"/><path d="M4 18.5V16a4 4 0 0 1 4-4h12"/></symbol>
+<symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+<symbol id="i-naolido" viewBox="0 0 24 24"><path d="M21.5 11V6.5a2 2 0 0 0-2-2h-15a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H13"/><path d="m21.5 7.5-9.5 6-9.5-6"/><circle cx="18.5" cy="17.5" r="3"/></symbol>
+<symbol id="i-clipe" viewBox="0 0 24 24"><path d="m21 11-8.8 8.8a5.6 5.6 0 0 1-8-8L13 3a3.7 3.7 0 0 1 5.3 5.3l-8.9 8.9a1.9 1.9 0 0 1-2.6-2.7l8.2-8.2"/></symbol>
+<symbol id="i-fechar" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-voltar" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.8-6.3L20.5 8"/><path d="M20.5 3.5V8H16"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+</svg>
+
+<aside id="lado">
+  <a class="marca" href="/"><img src="/marca.svg" alt=""><span>Selo</span></a>
+  <button class="btn pri" id="escrever" title="Escrever (c)"><svg class="i"><use href="#i-lapis"/></svg><span>Escrever</span></button>
+  <nav id="nav" aria-label="Pastas e telas"></nav>
+  <div id="modoCard"></div>
+</aside>
+
+<section id="col" aria-label="Lista de emails">
+  <div class="cab-col"><h1 id="titulo">Caixa de entrada</h1><span id="sub"></span><button class="btn perigo" id="esvaziar-lixeira" hidden onclick="esvaziarLixeira()">Esvaziar lixeira</button><button class="btn so-icone" id="atualizar" title="Recarregar emails" aria-label="Recarregar emails" onclick="atualizarLista()"><svg class="i"><use href="#i-atualizar"/></svg></button></div>
+  <label class="busca"><svg class="i"><use href="#i-busca"/></svg><input id="busca" placeholder="Buscar como no Gmail (/)" autocomplete="off"></label>
+  <label class="ordenar">Ordenar por <select id="ordenar" class="sel" aria-label="Ordenar emails">
+    <option value="recentes">Mais novos</option><option value="antigos">Mais antigos</option>
+    <option value="remetente">Remetente</option><option value="assunto">Assunto</option>
+  </select></label>
+  <div class="pilulas" id="pilulas"></div>
+  <div id="selbar" role="toolbar" aria-label="Ações nos emails selecionados"></div>
+  <div id="lista"></div>
+</section>
+
+<main id="ler" aria-live="polite"></main>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...filhos){const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs)){if(v===null||v===undefined||v===false)continue;
+    if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}
+  for(const f of filhos.flat()){if(f===null||f===undefined||f===false)continue;e.append(f instanceof Node?f:document.createTextNode(String(f)))}return e}
+function ic(nome){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","i");s.setAttribute("aria-hidden","true");
+  const u=document.createElementNS("http://www.w3.org/2000/svg","use");u.setAttribute("href","#i-"+nome);s.append(u);return s}
+async function req(u,d){const r=await fetch(u,d?{method:"POST",headers:{"Content-Type":"application/json","X-Painel":"1"},body:JSON.stringify(d)}:{});
+  let j;try{j=await r.json()}catch{throw new Error("resposta inválida do servidor")}
+  if(!r.ok||j.erro)throw new Error(j.erro||r.statusText);return j}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),3600)}
+
+const ACAO_TXT={manter:"Manter",arquivar:"Arquivar",lixeira:"Lixeira"};
+let META={categorias:[],acoes:["manter","arquivar","lixeira"]},ESTADO=null,EU="",rodavaAntes=false;
+let PASTAS=[],VISTA={tipo:"pasta",id:"INBOX",nome:"Caixa de entrada"},FILTRO="todos",BUSCA="",HORAS=72;
+let CONT=null,NAO_LIDOS=0,LISTA=[],MAIS=false,ABERTO=null,CONVERSA=null,COMPOR=null,TRIADOS=[],SEL_TRIADO=null;
+const SEL=new Set();let ULTIMO_MARCADO=null,TOTAL_LISTA=0,SELECIONOU_TODOS=false; // uids selecionados na lista da pasta
+let ORDENACAO="recentes";
+
+// ---------- utilidades ----------
+function dt(iso,longo){if(!iso)return"";const d=new Date(iso),hoje=new Date();if(isNaN(d))return"";
+  if(longo)return d.toLocaleString("pt-BR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  if(d.toDateString()===hoje.toDateString())return d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  const ontem=new Date(hoje);ontem.setDate(hoje.getDate()-1);if(d.toDateString()===ontem.toDateString())return"ontem";
+  return d.toLocaleDateString("pt-BR",{day:"numeric",month:"short"}).replace(".","")}
+function inicial(nome){const s=(nome||"?").replace(/["']/g,"").trim();return(s[0]||"?").toUpperCase()}
+function emailDe(s){const m=(s||"").match(/[^\s<>,"]+@[^\s<>,"]+/);return m?m[0].toLowerCase():""}
+// foto do remetente (Gravatar ou ícone do site, buscados pelo servidor); a inicial fica por baixo
+const SEM_FOTO=new Set();
+function ava(quem,nome,attrs={}){const s=el("span",{class:"ava",...attrs},inicial(nome||quem)),e=emailDe(quem);
+  if(e&&!SEM_FOTO.has(e)){const i=el("img",{alt:"",loading:"lazy",decoding:"async",src:"/api/avatar?email="+encodeURIComponent(e)});
+    i.onload=()=>i.classList.add("ok");i.onerror=()=>{SEM_FOTO.add(e);i.remove()};s.append(i)}
+  return s}
+// email em HTML: iframe sem scripts nem formulários; imagens de fora só depois de liberar,
+// porque elas avisam o remetente de que o email foi aberto
+const IMG_SEMPRE=new Set(JSON.parse(localStorage.getItem("imagens-liberadas")||"[]")),IMG_AGORA=new Set(),COMO_TEXTO=new Set(),EXPANDIDOS=new Set(),CARREGANDO_CARTAS=new Set();
+const imagensDeFora=h=>/<img[^>]+src\s*=\s*["']?\s*(https?:)?\/\//i.test(h)||/url\(\s*["']?\s*(https?:)?\/\//i.test(h)||/background\s*=\s*["']?\s*https?:/i.test(h);
+const TAGS_EMAIL=new Set("a abbr b blockquote br caption center code dd div dl dt em font h1 h2 h3 h4 h5 h6 hr i img li ol p pre s small span strike strong style sub sup table tbody td tfoot th thead tr u ul".split(" "));
+const REMOVER_EMAIL="script iframe frame frameset object embed applet form input button textarea select option link base svg math video audio source track portal";
+function limparDocumentoEmail(d){
+  d.querySelectorAll(REMOVER_EMAIL).forEach(e=>e.remove());
+  d.querySelectorAll('meta:not([data-seguranca])').forEach(e=>e.remove());
+  d.querySelectorAll("*").forEach(e=>{
+    if(!TAGS_EMAIL.has(e.localName)){e.replaceWith(...e.childNodes);return}
+    if(e.localName==="style")e.textContent=e.textContent.replace(/@import[^;]+;?/gi,"").replace(/expression\s*\([^)]*\)/gi,"").replace(/(?:behavior|-moz-binding)\s*:[^;}]+[;}]?/gi,"");
+    for(const a of [...e.attributes]){
+      const n=a.name.toLowerCase(),v=a.value.trim();
+      if(n.startsWith("on")||["srcdoc","formaction","action","nonce","integrity","crossorigin","xmlns"].includes(n)){e.removeAttribute(a.name);continue}
+      if(!["id","class","title","style","align","valign","width","height","border","cellpadding","cellspacing","colspan","rowspan","bgcolor","color","face","size","dir","lang","alt","src","href","target","background"].includes(n)){e.removeAttribute(a.name);continue}
+      if(n==="style"&&/(?:expression\s*\(|@import|behavior\s*:|-moz-binding|url\([^)]*(?:javascript:|data:(?!image\/)|file:|blob:))/i.test(v)){e.removeAttribute(a.name);continue}
+      if(["href","src","background"].includes(n)){
+        let proto="";try{proto=new URL(v.startsWith("//")?"https:"+v:v,d.baseURI).protocol.toLowerCase()}catch{}
+        const ok=n==="href"?["http:","https:","mailto:"].includes(proto):(["http:","https:"].includes(proto)||(proto==="data:"&&/^data:image\//i.test(v)));
+        if(!ok)e.removeAttribute(a.name);
+      }
+    }
+    if(e.localName==="a"&&e.hasAttribute("href")){e.setAttribute("target","_blank");e.setAttribute("rel","noopener noreferrer")}
+  });
+}
+function corpoHTML(c){
+  const liberado=IMG_SEMPRE.has(c.de)||IMG_AGORA.has(c.gmid);
+  const f=el("iframe",{sandbox:"allow-same-origin allow-popups allow-popups-to-escape-sandbox",title:"Conteúdo do email",referrerpolicy:"no-referrer"});
+  const ajustar=()=>{try{const b=f.contentDocument&&f.contentDocument.body;if(b)f.style.height=Math.ceil(Math.max(b.scrollHeight,b.getBoundingClientRect().height))+"px"}catch{}};
+  f._ajustar=ajustar;
+  f.addEventListener("load",()=>{try{const d=f.contentDocument;if(f.dataset.seguro!=="1"){limparDocumentoEmail(d);if(liberado){f.dataset.seguro="1";const estilos=[...d.querySelectorAll("style")].map(s=>s.outerHTML).join("");f.srcdoc=`<!doctype html><meta charset="utf-8"><meta data-seguranca="1" http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; object-src 'none'; base-uri 'none'"><meta data-seguranca="1" name="referrer" content="no-referrer"><base target="_blank">${estilos}<style>body{margin:0;font:15px/1.55 system-ui,sans-serif;color:#17263A;overflow-wrap:break-word;overflow-x:auto}img{max-width:100%;height:auto}a{color:#1F4E79}</style>`+d.body.innerHTML;return}}new ResizeObserver(ajustar).observe(d.body);d.querySelectorAll("img").forEach(i=>i.addEventListener("load",ajustar));ajustar()}catch{}});
+  f.srcdoc=`<!doctype html><meta charset="utf-8"><meta data-seguranca="1" http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; object-src 'none'; base-uri 'none'"><meta data-seguranca="1" name="referrer" content="no-referrer"><base target="_blank">`+
+    `<style>body{margin:0;font:15px/1.55 system-ui,sans-serif;color:#17263A;overflow-wrap:break-word;overflow-x:auto}img{max-width:100%;height:auto}a{color:#1F4E79}</style>`+c.html;
+  const aviso=!liberado&&imagensDeFora(c.html)?el("div",{class:"aviso-img"},"Imagens remotas podem revelar seu IP e que você abriu este email.",
+    el("button",{class:"lnk",onclick:ev=>{ev.stopPropagation();IMG_AGORA.add(c.gmid);renderLeitura()}},"Mostrar imagens agora"),
+    c.de?el("button",{class:"lnk",onclick:ev=>{ev.stopPropagation();IMG_SEMPRE.add(c.de);localStorage.setItem("imagens-liberadas",JSON.stringify([...IMG_SEMPRE]));renderLeitura()}},"Sempre deste remetente"):null):null;
+  return el("div",{class:"html-box"},aviso,f)}
+// links de rastreamento têm centenas de caracteres: mostra só o site e o começo do caminho
+function curto(u){try{const x=new URL(u),c=x.hostname.replace(/^www\./,"")+x.pathname.replace(/\/$/,"");return c.length>48?c.slice(0,46)+"…":c}catch{return u}}
+function linkar(txt){const out=[];let i=0,m;const re=/https?:\/\/[^\s<>"')\]]+/g;
+  while((m=re.exec(txt))){out.push(txt.slice(i,m.index));out.push(el("a",{href:m[0],target:"_blank",rel:"noopener noreferrer",title:m[0]},curto(m[0])));i=m.index+m[0].length}
+  out.push(txt.slice(i));return out}
+function separarCitacao(t){const ls=t.split("\n");
+  const i=ls.findIndex((l,k)=>/^\s*(Em .{5,200} escreveu:|On .{5,200} wrote:|-----Original Message-----)\s*$/.test(l)||(l.startsWith(">")&&ls.slice(k).every(x=>!x.trim()||x.startsWith(">"))));
+  return i<0?[t,""]:[ls.slice(0,i).join("\n").trimEnd(),ls.slice(i).join("\n")]}
+const acaoEf=ia=>ia?(ia.acao_real||ia.acao):null, catEf=ia=>ia?(ia.cat_real||ia.categoria):null;
+
+// ---------- barra lateral ----------
+const ESPECIAIS_IC={"Caixa de entrada":"inbox","Com estrela":"estrela","Enviados":"enviar","Rascunhos":"rascunho","Todos os emails":"todos","Spam":"spam","Lixeira":"lixeira"};
+const ARQ="-in:inbox -in:sent -in:drafts";
+function navItem(rotulo,icone,ativo,onclick,cont,dica){
+  return el("button",{class:"item"+(ativo?" on":""),onclick,title:dica?`${rotulo}: ${dica}`:rotulo,"aria-current":ativo?"page":null},ic(icone),el("span",{class:"nome"},rotulo),cont?el("span",{class:"cont num"},cont):null)}
+// total de emails da pasta (o Gmail conta); na caixa de entrada, os não lidos aparecem no título
+const fmt=n=>n.toLocaleString("pt-BR");
+function contDe(id){const c=CONT&&CONT.pastas[id];return c?fmt(c.total):null}
+function tituloCont(id){const c=CONT&&CONT.pastas[id];return c?`${fmt(c.total)} emails, ${fmt(c.nao_lidos)} não lidos`:null}
+async function carregarContagem(){try{CONT=await req("/api/correio/contagem");renderNav()}catch{}}
+async function recarregarPastas(){try{PASTAS=await req("/api/correio/pastas/recarregar");renderNav()}catch{}await carregarContagem()}
+function renderNav(){
+  $("#atualizar").hidden=VISTA.tipo!=="pasta";
+  const pastaLixeira=PASTAS.find(p=>p.nome==="Lixeira");
+  const estaNaLixeira=VISTA.tipo==="pasta"&&(VISTA.nome==="Lixeira"||VISTA.id===pastaLixeira?.id);
+  $("#esvaziar-lixeira").hidden=!estaNaLixeira;
+  const esp=PASTAS.filter(p=>p.especial),marcadores=PASTAS.filter(p=>!p.especial);
+  const ehPasta=(id,f,fixa)=>VISTA.tipo==="pasta"&&VISTA.id===id&&(VISTA.fixa||"")===(fixa||"")&&(f===undefined||FILTRO===f);
+  const pedem=Number(CONT&&CONT.pedem_acao)||0;
+  const nav=[];
+  for(const p of esp){
+    nav.push(navItem(p.nome,ESPECIAIS_IC[p.nome]||"todos",ehPasta(p.id)&&!(p.id==="INBOX"&&FILTRO==="acao"),()=>irPasta(p),contDe(p.id),tituloCont(p.id)));
+    if(p.id==="INBOX")nav.push(navItem("Pedem ação","alerta",ehPasta("INBOX","acao"),()=>irPasta(p,"acao"),pedem||null));
+    if(CONT&&p.id===CONT.todos)nav.push(navItem("Arquivados","arquivar",ehPasta(p.id,undefined,ARQ),()=>irPasta({id:p.id,nome:"Arquivados",fixa:ARQ}),fmt(CONT.arquivados),"Fora da caixa de entrada (sem enviados e rascunhos)"));
+  }
+  nav.push(el("div",{class:"grupo"},"Selo"));
+  nav.push(navItem("Triagem","ia",VISTA.tipo==="triagem",()=>irTela("triagem")));
+  nav.push(navItem("Gerenciar marcadores","rotulo",VISTA.tipo==="marcadores",()=>irTela("marcadores")));
+  nav.push(navItem("Regras","regras",VISTA.tipo==="regras",()=>irTela("regras"),ESTADO?ESTADO.regras||null:null));
+  nav.push(navItem("Resumo do dia","resumo",VISTA.tipo==="resumo",()=>irTela("resumo")));
+  nav.push(navItem("Tarefas","tarefas",VISTA.tipo==="tarefas",()=>irTela("tarefas")));
+  if(marcadores.length){nav.push(el("div",{class:"grupo"},"Marcadores"));for(const p of marcadores)nav.push(navItem(p.nome.replace(/^IA\//,""),"rotulo",ehPasta(p.id),()=>irPasta(p),contDe(p.id),tituloCont(p.id)))}
+  $("#nav").replaceChildren(...nav);$("#nav").removeAttribute("aria-busy");
+}
+function navEsqueleto(){
+  const it=w=>el("div",{class:"item-esq","aria-hidden":"true"},el("i"),el("span",{style:`width:${w}%`}));
+  $("#nav").replaceChildren(...[62,48,40,56,52,44].map(it),el("div",{class:"grupo-esq"}),...[42,36,58,50].map(it));
+  $("#nav").setAttribute("aria-busy","true");
+  $("#modoCard").replaceChildren(el("div",{class:"modo-esq","aria-hidden":"true"},el("i",{style:"width:55%"}),el("i",{style:"width:90%"}),el("i",{style:"width:70%"})));
+}
+function tempo(seg){seg=Math.round(seg);return seg<60?seg+" s":seg<3600?Math.round(seg/60)+" min":Math.floor(seg/3600)+" h "+Math.round(seg%3600/60)+" min"}
+// Barra de progresso da triagem: quantos foram, quanto falta, falhas do modelo.
+function barra(j){
+  const p=j&&j.progresso;if(!p)return null;
+  const pct=p.total?Math.min(100,100*p.feito/p.total):0;
+  const falta=j.rodando&&p.feito>0&&p.feito<p.total?" · faltam ~"+tempo(p.seg/p.feito*(p.total-p.feito)):"";
+  return el("div",{class:"prog",role:"progressbar","aria-valuemin":"0","aria-valuemax":String(p.total),"aria-valuenow":String(p.feito)},
+    el("div",{class:"prog-trilho"},el("i",{style:`width:${pct.toFixed(1)}%`})),
+    el("span",{},`${p.feito} de ${p.total} · ${Math.floor(pct)}%${falta}`,
+      p.falhas?el("span",{class:"prog-falha"},` · ${p.falhas} sem resposta do modelo`):null));
+}
+function renderModo(){
+  const s=ESTADO;if(!s)return;const exec=s.modo==="executar",r=s.job.rodando;
+  const chave=el("button",{class:"chave",role:"switch","aria-checked":String(exec),"aria-label":"Executar no Gmail",title:exec?"Voltar para simulação":"Passar a executar no Gmail",onclick:trocarModo});
+  $("#modoCard").replaceChildren(
+    el("div",{class:"modo-l"},el("b",{},exec?"Executando":"Simulação"),chave),
+    el("div",{class:"modo-txt"},exec?"A triagem rotula, arquiva e manda para a lixeira no Gmail.":"A IA só sugere. Nada muda no Gmail."),
+    r?el("div",{style:"display:flex;flex-direction:column;gap:8px"},
+        el("div",{class:"rodando"},el("i"),el("span",{class:"modo-txt",style:"color:inherit"},"Rodando: "+s.job.cmd)),
+        barra(s.job))
+     :el("button",{class:"btn",title:"Triar emails novos agora",onclick:()=>rodar("triar",{dias:3,limite:150})},ic("play"),el("span",{},"Triar agora")));
+}
+async function trocarModo(){
+  const novo=ESTADO.modo==="executar"?"simulacao":"executar";
+  if(novo==="executar"&&!confirm("Executar no Gmail: a triagem vai rotular, arquivar e mandar emails para a lixeira de verdade (a lixeira guarda por 30 dias). Continuar?"))return;
+  try{await req("/api/modo",{modo:novo});toast(novo==="executar"?"Agora a triagem executa no Gmail":"De volta à simulação")}catch(e){toast("Não troquei o modo: "+e.message)}
+  estado();
+}
+
+// ---------- navegação ----------
+function irPasta(p,filtro){VISTA={tipo:"pasta",id:p.id,nome:p.nome,fixa:p.fixa||""};FILTRO=filtro||"todos";BUSCA="";$("#busca").value="";limparSel();
+  ABERTO=null;CONVERSA=null;COMPOR=null;document.body.classList.remove("larga","aberto");renderNav();carregarLista();renderLeitura()}
+function irTela(t){VISTA={tipo:t};limparSel();ABERTO=null;CONVERSA=null;COMPOR=null;SEL_TRIADO=null;
+  document.body.classList.toggle("larga",t!=="triagem");document.body.classList.remove("aberto");renderNav();
+  if(t==="triagem"){FILTRO="todos";carregarTriagem();renderLeitura()}else renderTela()}
+
+// ---------- lista de emails do Gmail ----------
+async function carregarLista(mais=false,silencioso=false,preservar=false){
+  if(VISTA.tipo!=="pasta")return;
+  $("#titulo").textContent=FILTRO==="acao"?"Pedem ação":VISTA.nome;
+  if(!silencioso&&!mais){$("#sub").textContent="";$("#lista").replaceChildren(...[0,1,2,3,4].map(()=>el("div",{class:"esq"})));renderPilulas()}
+  try{
+    const antes=mais&&LISTA.length?LISTA[LISTA.length-1].uid:"";
+    const r=await req(`/api/correio/lista?pasta=${encodeURIComponent(VISTA.id)}&busca=${encodeURIComponent([VISTA.fixa,BUSCA].filter(Boolean).join(" "))}&antes=${antes}`);
+    if(VISTA.tipo!=="pasta")return;
+    TOTAL_LISTA=typeof r.total==="number"&&Number.isFinite(r.total)?Math.max(0,r.total):r.emails.length;
+    if(mais)LISTA=LISTA.concat(r.emails);
+    else if(preservar){const porUid=new Map(LISTA.concat(r.emails).map(m=>[m.uid,m]));LISTA=[...porUid.values()].sort((a,b)=>b.uid-a.uid)}
+    else LISTA=r.emails;
+    MAIS=LISTA.length<TOTAL_LISTA;
+    if(!mais&&!preservar){SEL.clear();SELECIONOU_TODOS=false}
+    for(const u of[...SEL])if(!LISTA.some(m=>m.uid===u))SEL.delete(u);
+    if(VISTA.id==="INBOX"&&!BUSCA){const n=LISTA.filter(m=>!m.lido).length;if(n!==NAO_LIDOS){NAO_LIDOS=n;renderNav()}}
+    renderPilulas();renderLista();
+  }catch(e){if(!silencioso)$("#lista").replaceChildren(el("div",{class:"vazio"},el("b",{},"Não consegui falar com o Gmail"),el("p",{},e.message),el("button",{class:"btn",onclick:()=>carregarLista()},ic("atualizar"),"Tentar de novo")))}
+}
+async function esvaziarLixeira(){
+  const pasta=PASTAS.find(p=>p.nome==="Lixeira");
+  if(VISTA.tipo!=="pasta"||!pasta||VISTA.id!==pasta.id)return;
+  try{
+    const previa=await req("/api/correio/lixeira/preview");
+    if(VISTA.tipo!=="pasta"||VISTA.id!==pasta.id)return;
+    const uids=previa.uids||[];
+    if(!uids.length)return toast("A lixeira já está vazia");
+    const frase=prompt(`Apagar permanentemente ${fmt(uids.length)} emails de toda a Lixeira, não só dos resultados filtrados? Essa ação não pode ser desfeita. Digite ESVAZIAR para confirmar.`);
+    if(frase!=="ESVAZIAR")return;
+    const r=await req("/api/correio/lixeira/esvaziar",{uids,confirmacao:frase});
+    limparSel();LISTA=[];TOTAL_LISTA=0;MAIS=false;SELECIONOU_TODOS=false;
+    await carregarLista();await carregarContagem();
+    toast(`${fmt(r.apagados)} emails apagados permanentemente`);
+  }catch(e){toast("Não esvaziei a lixeira: "+e.message)}
+}
+function atualizarLista(){carregarLista(false,false,true)}
+const FILTROS_PASTA=[["todos","Todos",()=>true],["novos","Não lidos",m=>!m.lido],["acao","Pedem ação",m=>m.precisa_acao],["estrela","Com estrela",m=>m.estrela]];
+function renderPilulas(){
+  if(VISTA.tipo==="pasta"){
+    $("#pilulas").replaceChildren(...FILTROS_PASTA.map(([k,n,f])=>{const c=LISTA.filter(f).length;
+      return el("button",{class:"pil"+(FILTRO===k?" on":""),onclick:()=>{FILTRO=k;renderNav();renderPilulas();renderLista()}},n,LISTA.length?el("span",{class:"num"},c+(MAIS&&k==="todos"?"+":"")):null)}));
+  }else if(VISTA.tipo==="triagem"){
+    const fs=[["todos","Todos"],["acao","Pedem ação"],["manter","Manter"],["arquivar","Arquivar"],["lixeira","Lixeira"]];
+    const conta=k=>TRIADOS.filter(e=>filtroTriado(e,k)).length;
+    const periodo=el("select",{class:"sel","aria-label":"Período",onchange:ev=>{HORAS=+ev.target.value;carregarTriagem()}},
+      [[24,"Últimas 24 h"],[72,"3 dias"],[168,"7 dias"],[720,"30 dias"],[0,"Tudo"]].map(([v,n])=>el("option",{value:v,selected:v===HORAS},n)));
+    $("#pilulas").replaceChildren(...fs.map(([k,n])=>el("button",{class:"pil"+(FILTRO===k?" on":""),onclick:()=>{FILTRO=k;renderPilulas();renderTriados()}},n,el("span",{class:"num"},conta(k)))),periodo);
+  }
+}
+function tagsIA(ia,precisa){
+  if(!ia)return[];const a=acaoEf(ia),c=catEf(ia),t=[];
+  if(precisa&&a==="manter")t.push(el("span",{class:"tag acao"},"pede ação"));
+  if(c)t.push(el("span",{class:"tag"},c));
+  if(a&&a!=="manter")t.push(el("span",{class:"tag "+a},a==="arquivar"?(ia.aplicado?"arquivado":"IA sugere arquivar"):(ia.aplicado?"na lixeira":"IA sugere lixeira")));
+  if(ia.acao_real)t.push(el("span",{class:"tag",title:`A IA tinha dito ${ia.acao}/${ia.categoria}`},"corrigido"));
+  return t}
+function renderLista(){
+  const f=(FILTROS_PASTA.find(x=>x[0]===FILTRO)||FILTROS_PASTA[0])[2];
+  const vis=LISTA.filter(f).sort((a,b)=>{
+    if(ORDENACAO==="antigos")return Date.parse(a.data||0)-Date.parse(b.data||0);
+    if(ORDENACAO==="remetente")return (a.de_nome||a.de||"").localeCompare(b.de_nome||b.de||"","pt-BR");
+    if(ORDENACAO==="assunto")return (a.assunto||"").localeCompare(b.assunto||"","pt-BR");
+    return Date.parse(b.data||0)-Date.parse(a.data||0);
+  });
+  const naoLidos=LISTA.filter(m=>!m.lido).length;
+  $("#sub").textContent=LISTA.length?(naoLidos?`${naoLidos} não lido${naoLidos>1?"s":""}`:"tudo lido"):"";
+  if(!vis.length){
+    const msg=BUSCA?["Nada encontrado","Tente outras palavras, ou operadores do Gmail como from: e has:attachment."]
+      :FILTRO==="acao"?["Nada pedindo ação","Quando a IA achar um email que pede resposta, pagamento ou prazo, ele aparece aqui."]
+      :FILTRO!=="todos"?["Nada neste filtro",""]:["Pasta vazia",""];
+    return $("#lista").replaceChildren(el("div",{class:"vazio"},el("b",{},msg[0]),msg[1]?el("p",{},msg[1]):null))}
+  const enviados=VISTA.nome==="Enviados"||VISTA.nome==="Rascunhos";
+  renderSelbar();
+  $("#lista").replaceChildren(...vis.map((m,i)=>{
+    const quem=enviados?"Para: "+(m.para||"—"):(m.de_nome||m.de);
+    const marcado=SEL.has(m.uid);
+    return el("div",{class:"linha"},
+    el("input",{type:"checkbox",class:"marcar",checked:SELECIONOU_TODOS||marcado,disabled:SELECIONOU_TODOS,"aria-label":"Selecionar: "+(m.assunto||"(sem assunto)"),title:SELECIONOU_TODOS?"Todos os resultados selecionados":"Selecionar (x) · Shift para um intervalo",
+        onclick:ev=>marcar(vis,i,ev.target.checked,ev.shiftKey)}),
+      el("button",{class:"msg"+(m.lido?"":" novo")+(ABERTO===m.uid?" on":"")+(marcado?" marcada":""),onclick:ev=>{if(ev.ctrlKey||ev.metaKey||ev.shiftKey)return marcar(vis,i,!SEL.has(m.uid),ev.shiftKey);abrir(m.uid)},"aria-current":ABERTO===m.uid?"true":null},
+      enviados?ava(m.para,m.para,{"aria-hidden":"true"}):ava(m.de,m.de_nome,{"aria-hidden":"true"}),
+      el("span",{class:"quem"},m.estrela?"★ ":"",quem),el("span",{class:"hora num"},dt(m.data)),
+      el("span",{class:"ass"},m.assunto||"(sem assunto)"),
+      // quem pede ação mostra o que pede: a lista "Pedem ação" vira uma lista de tarefas
+      m.precisa_acao&&m.ia&&m.ia.pedido?el("span",{class:"res"},m.ia.pedido):
+        m.resumo_ia&&m.resumo_ia!==m.assunto?el("span",{class:"res"},m.resumo_ia):null,
+      m.ia?el("span",{class:"tags"},tagsIA(m.ia,m.precisa_acao)):null))}),
+    MAIS?el("button",{class:"btn fant mais",onclick:()=>carregarLista(true)},"Carregar mais"):"");
+}
+
+// ---------- seleção de vários emails ----------
+function limparSel(){SEL.clear();ULTIMO_MARCADO=null;SELECIONOU_TODOS=false;document.body.classList.remove("selecionando")}
+// marca/desmarca um email; com Shift, aplica a todo o intervalo desde o último clicado
+function marcar(vis,i,ligar,intervalo){
+  const j=intervalo&&ULTIMO_MARCADO!==null?vis.findIndex(m=>m.uid===ULTIMO_MARCADO):-1;
+  const[a,b]=j<0?[i,i]:[Math.min(i,j),Math.max(i,j)];
+  for(let k=a;k<=b;k++)ligar?SEL.add(vis[k].uid):SEL.delete(vis[k].uid);
+  ULTIMO_MARCADO=vis[i].uid;renderLista();
+}
+function visiveis(){return LISTA.filter((FILTROS_PASTA.find(x=>x[0]===FILTRO)||FILTROS_PASTA[0])[2])}
+function renderSelbar(){
+  const n=SELECIONOU_TODOS?Math.max(0,Number(TOTAL_LISTA)||0):SEL.size;document.body.classList.toggle("selecionando",n>0&&VISTA.tipo==="pasta");
+  if(!n)return $("#selbar").replaceChildren();
+  const vis=visiveis(),todos=vis.length&&vis.every(m=>SEL.has(m.uid));
+  const algumNaoLido=LISTA.some(m=>SEL.has(m.uid)&&!m.lido);
+  const pastaSpam=PASTAS.find(p=>p.nome==="Spam");
+  const podeExcluirSpam=!SELECIONOU_TODOS&&VISTA.tipo==="pasta"&&pastaSpam&&VISTA.id===pastaSpam.id;
+  const b=(icone,titulo,f)=>el("button",{class:"btn fant so-icone",title:titulo,"aria-label":titulo,onclick:f},ic(icone));
+  $("#selbar").replaceChildren(...[
+    el("b",{class:"num"},SELECIONOU_TODOS?`${fmt(n)} emails selecionados`:`${fmt(n)} selecionado${n>1?"s":""}`),
+    SELECIONOU_TODOS?null:(!todos?el("button",{class:"link",onclick:()=>{vis.forEach(m=>SEL.add(m.uid));renderLista()}},`Selecionar página (${fmt(vis.length)})`):null),
+    !SELECIONOU_TODOS&&todos&&FILTRO==="todos"&&TOTAL_LISTA>vis.length?el("button",{class:"link",onclick:()=>{SELECIONOU_TODOS=true;SEL.clear();renderLista()}},`Selecionar todos os ${fmt(TOTAL_LISTA)} emails`):null,
+    b("arquivar","Arquivar (e)",()=>acaoLote("arquivar")),
+    b("lixeira","Lixeira (#)",()=>acaoLote("lixeira")),
+    podeExcluirSpam?el("button",{class:"btn perigo",onclick:()=>excluirSpam()} ,"Excluir definitivamente"):null,
+    b("naolido",algumNaoLido?"Marcar como lido":"Marcar como não lido",()=>acaoLote(algumNaoLido?"lido":"nao_lido")),
+    SELECIONOU_TODOS?null:el("select",{class:"sel sel-lote","aria-label":"Ação para corrigir emails selecionados"},el("option",{value:""},"Manter ação"),META.acoes.map(a=>el("option",{value:a},ACAO_TXT[a]))),
+    SELECIONOU_TODOS?null:el("select",{class:"sel sel-lote","aria-label":"Categoria dos emails selecionados"},el("option",{value:""},"Manter categoria"),META.categorias.map(c=>el("option",{value:c},c))),
+    SELECIONOU_TODOS?null:el("button",{class:"btn fant",onclick:()=>corrigirLote()},"Aplicar correção"),
+    b("fechar","Limpar seleção (Esc)",()=>{limparSel();renderLista()})
+  ].filter(child=>child!==null));
+}
+async function corrigirLote(){
+  if(SELECIONOU_TODOS)return toast("A correção em massa vale para os emails carregados; selecione uma página");
+  const ids=LISTA.filter(m=>SELECIONOU_TODOS||SEL.has(m.uid)).map(m=>m.ia&&m.ia.id).filter(Number.isInteger);
+  const selecionados=SEL.size;
+  if(!ids.length)return toast("Os emails selecionados ainda não têm triagem para corrigir");
+  const acao=$("#selbar .sel-lote[aria-label='Ação para corrigir emails selecionados']").value;
+  const categoria=$("#selbar .sel-lote[aria-label='Categoria dos emails selecionados']").value;
+  if(!acao&&!categoria)return toast("Escolha uma ação ou categoria para corrigir");
+  try{
+    const r=await req("/api/corrigir/lote",{ids,acao,categoria,selecionados});
+    for(const m of LISTA)if((SELECIONOU_TODOS||SEL.has(m.uid))&&m.ia){if(acao)m.ia.acao_real=acao;if(categoria)m.ia.cat_real=categoria}
+    toast(`${r.atualizados} emails corrigidos${r.ignorados?`; ${r.ignorados} sem triagem`:""}`);
+    limparSel();renderLista();await recarregarPastas();estado();
+  }catch(e){toast("Não corrigi em lote: "+e.message)}
+}
+async function acaoLote(qual){
+  const uids=[...SEL];if(!uids.length&&!SELECIONOU_TODOS)return;
+  const n=SELECIONOU_TODOS?TOTAL_LISTA:uids.length,s=n>1?"s":"";
+  const busca=[VISTA.fixa,BUSCA].filter(Boolean).join(" ");
+  try{await req("/api/correio/acao",SELECIONOU_TODOS?{pasta:VISTA.id,busca,acao:qual,todos:true}:{pasta:VISTA.id,uids,acao:qual})}catch(e){return toast("Não deu: "+e.message)}
+  const some=qual==="lixeira"||(qual==="arquivar"&&VISTA.id==="INBOX");
+  if(SELECIONOU_TODOS&&some){LISTA=[];ABERTO=null;CONVERSA=null;COMPOR=null;document.body.classList.remove("aberto");renderLeitura()}
+  else if(some){LISTA=LISTA.filter(m=>!SEL.has(m.uid));if(SEL.has(ABERTO)){ABERTO=null;CONVERSA=null;COMPOR=null;document.body.classList.remove("aberto");renderLeitura()}}
+  else for(const m of LISTA)if((SELECIONOU_TODOS||SEL.has(m.uid))&&(qual==="lido"||qual==="nao_lido"))m.lido=qual==="lido";
+  toast({arquivar:`${n} arquivado${s}`,lixeira:`${n} email${s} na lixeira (fica${n>1?"m":""} 30 dias)`,lido:`${n} marcado${s} como lido${s}`,nao_lido:`${n} marcado${s} como não lido${s}`}[qual]);
+  limparSel();
+  await carregarContagem();
+  if(VISTA.id==="INBOX"&&!BUSCA){NAO_LIDOS=LISTA.filter(m=>!m.lido).length;renderNav()}
+  renderPilulas();renderLista();
+}
+async function excluirSpam(){
+  const pasta=PASTAS.find(p=>p.nome==="Spam"),uids=[...SEL];
+  if(VISTA.tipo!=="pasta"||!pasta||VISTA.id!==pasta.id)return;
+  if(SELECIONOU_TODOS||!uids.length)return toast("Selecione emails específicos da página de Spam");
+  const frase=prompt(`Excluir permanentemente ${fmt(uids.length)} email${uids.length>1?"s":""} selecionado${uids.length>1?"s":""} do Spam? Eles não poderão ser recuperados. Digite EXCLUIR SPAM para confirmar.`);
+  if(frase!=="EXCLUIR SPAM")return;
+  try{
+    const r=await req("/api/correio/spam/apagar",{uids,confirmacao:frase});
+    limparSel();await carregarLista();await carregarContagem();
+    toast(`${fmt(r.apagados)} email${r.apagados===1?"":"s"} excluído${r.apagados===1?"":"s"} permanentemente`);
+  }catch(e){toast("Não excluí os emails do Spam: "+e.message)}
+}
+
+// ---------- triagem (o que a IA decidiu) ----------
+function filtroTriado(e,k){return k==="todos"||(k==="acao"?e.precisa_acao&&acaoEf(e)==="manter":acaoEf(e)===k)}
+async function carregarTriagem(){
+  $("#titulo").textContent="Triagem";$("#sub").textContent="";
+  $("#lista").replaceChildren(...[0,1,2,3].map(()=>el("div",{class:"esq"})));
+  try{TRIADOS=await req("/api/emails?horas="+HORAS)}catch(e){TRIADOS=[];toast("Erro: "+e.message)}
+  renderNav();if(VISTA.tipo!=="triagem")return;renderPilulas();renderTriados();
+}
+function renderTriados(){
+  const vis=TRIADOS.filter(e=>filtroTriado(e,FILTRO));
+  $("#sub").textContent=TRIADOS.length?`${TRIADOS.length} triados`:"";
+  if(!vis.length)return $("#lista").replaceChildren(el("div",{class:"vazio"},
+    el("b",{},TRIADOS.length?"Nada neste filtro":"Nenhum email triado nesse período"),
+    TRIADOS.length?null:el("p",{},"A rotina das 7h tria sozinha. Para triar agora, use o botão no cartão de modo."),
+    TRIADOS.length?null:el("button",{class:"btn",onclick:()=>rodar("triar",{dias:3,limite:150})},ic("play"),"Triar agora")));
+  $("#lista").replaceChildren(...vis.map(e=>el("button",{class:"msg"+(SEL_TRIADO===e.id?" on":""),onclick:()=>{SEL_TRIADO=e.id;document.body.classList.add("aberto");renderTriados();renderLeitura()}},
+    ava(e.remetente,e.nome,{"aria-hidden":"true"}),
+    el("span",{class:"quem"},e.nome||e.remetente),el("span",{class:"hora num"},dt(e.data)),
+    el("span",{class:"ass"},e.assunto),e.resumo&&e.resumo!==e.assunto?el("span",{class:"res"},e.resumo):null,
+    el("span",{class:"tags"},tagsIA(e,e.precisa_acao),e.aplicado?null:el("span",{class:"tag"},"não aplicado")))));
+}
+
+// ---------- cartão da IA (com correção) ----------
+function cartaoIA(ia,precisa,aoCorrigir){
+  const a=acaoEf(ia),c=catEf(ia);
+  const verbo={manter:ia.aplicado?"deixou na caixa de entrada":"sugere deixar na caixa de entrada",arquivar:ia.aplicado?"arquivou":"sugere arquivar",lixeira:ia.aplicado?"mandou para a lixeira":"sugere mandar para a lixeira"}[a]||a;
+  const trava=(ia.motivo||"").match(/\[trava: ([^\]]+)\]/);
+  const motivo=(ia.motivo||"").replace(/\s*\[trava:[^\]]+\]/,"").trim().replace(/[.\s]+$/,"");
+  const quem=ia.acao_real?"Você corrigiu: ":"A IA ";
+  const frase=ia.acao_real?`${quem}${c}, ${ACAO_TXT[a].toLowerCase()}.`:`${quem}guardou em ${c} e ${verbo}.`;
+  // o porquê vem antes dos botões: é ele que você confere antes de corrigir
+  const porRegra=ia.origem&&ia.origem.startsWith("regra");
+  const porque=ia.acao_real?null:porRegra?`seguiu a regra de ${motivo.replace(/^regra\s*/,"")||"um remetente"}.`:motivo?motivo+".":null;
+  const extra=trava?`Ela queria a lixeira, mas a trava segurou (${trava[1]}).`:null;
+  const corrigir=async(acao,cat)=>{
+    try{const r=await req("/api/corrigir",{id:ia.id,acao,categoria:cat});ia.acao_real=acao;ia.cat_real=cat;toast(r.msg||"Anotado");await recarregarPastas();aoCorrigir&&aoCorrigir();estado()}
+    catch(e){toast("Não corrigi: "+e.message)}};
+  const seg=el("div",{class:"seg",role:"group","aria-label":"O que fazer com este email"},
+    META.acoes.map(x=>el("button",{class:x+(x===a?" on":""),"aria-pressed":String(x===a),onclick:()=>{if(x!==a)corrigir(x,c)}},ACAO_TXT[x])));
+  const sel=el("select",{class:"sel","aria-label":"Categoria",onchange:async ev=>{let v=ev.target.value;
+      if(v==="__nova__"){const nome=(prompt("Nome da nova categoria (ex.: Jogos):")||"").trim();if(!nome){ev.target.value=c;return}
+        try{v=(await req("/api/categoria",{nome,descricao:""})).nome;META=await req("/api/meta")}catch(e){ev.target.value=c;return toast("Não criei: "+e.message)}}
+      corrigir(a,v)}},
+    META.categorias.map(k=>el("option",{value:k,selected:k===c},k)),el("option",{value:"__nova__"},"+ Nova categoria…"));
+  return el("div",{class:"ia"},
+    el("div",{class:"ia-frase"},ic("ia"),el("p",{},frase,extra?el("small",{},extra):null)),
+    porque?el("p",{class:"ia-porque"},el("b",{},"Por quê: "),porque.charAt(0).toUpperCase()+porque.slice(1)):null,
+    el("div",{class:"ia-corr"},seg,sel,ia.confianca!=null?el("span",{class:"conf num",title:"Confiança da IA"},Math.round(ia.confianca*100)+"% de certeza"):null));
+}
+// o que o email pede de você; emails triados antes do campo pedido mostram o resumo
+function cartaoPedido(ia,precisa,resumoNaTela){
+  if(!precisa||acaoEf(ia)!=="manter")return null;
+  // na Triagem o resumo já aparece logo acima; repetir não ajuda
+  const pedido=(ia.pedido||"").trim(),texto=pedido||(resumoNaTela?"":(ia.resumo||"").trim());
+  return el("div",{class:"pede",role:"note","aria-label":"Este email pede ação sua"},
+    el("span",{},el("span",{class:"tag acao"},"pede ação")),
+    el("p",{},texto?texto.replace(/[.\s]+$/,"")+".":"A IA acha que este email pede algo de você."),
+    !pedido?el("small",{},(texto?"Resumo do email. ":"")+"Foi triado antes de a IA anotar o pedido; a próxima triagem dele traz o pedido exato."):null);
+}
+
+// ---------- leitura ----------
+async function abrir(uid){
+  ABERTO=uid;CONVERSA=null;COMPOR=null;document.body.classList.add("aberto");renderLista();
+  EXPANDIDOS.clear();
+  $("#ler").replaceChildren(el("div",{class:"ler-in"},el("div",{class:"esq",style:"height:40px"}),el("div",{class:"esq",style:"height:120px"}),el("div",{class:"esq",style:"height:260px"})));
+  try{CONVERSA=await req(`/api/correio/ler?pasta=${encodeURIComponent(VISTA.id)}&uid=${uid}`)}
+  catch(e){return $("#ler").replaceChildren(el("div",{class:"vazio"},el("b",{},"Não consegui abrir este email"),el("p",{},e.message)))}
+  if(ABERTO!==uid)return;
+  const m=LISTA.find(x=>x.uid===uid),ficouLido=m?!m.lido:false;if(m)m.lido=true;renderLista();renderLeitura();$("#ler").scrollTop=0;if(ficouLido)carregarContagem();
+}
+const atual=()=>CONVERSA.conversa.find(m=>m.gmid===CONVERSA.atual)||CONVERSA.conversa.at(-1);
+async function expandirCarta(c){
+  if(!c.carregada){
+    if(CARREGANDO_CARTAS.has(c.gmid))return;CARREGANDO_CARTAS.add(c.gmid);
+    try{const corpo=await req(`/api/correio/corpo?gmid=${encodeURIComponent(c.gmid)}`);Object.assign(c,corpo)}
+    catch(e){toast("Não consegui carregar esta mensagem: "+e.message);return}
+    finally{CARREGANDO_CARTAS.delete(c.gmid)}
+  }
+  if(CONVERSA?.conversa.includes(c)){EXPANDIDOS.add(c.gmid);renderLeitura()}
+}
+function voltar(){ABERTO=null;CONVERSA=null;COMPOR=null;SEL_TRIADO=null;document.body.classList.remove("aberto");
+  if(VISTA.tipo==="triagem")renderTriados();else renderLista();renderLeitura()}
+// da triagem para o email de verdade: busca o remetente no dia em "Todos os emails" e abre pelo gmid
+async function abrirNoCorreio(e,resp){
+  const todos=PASTAS.find(p=>p.nome==="Todos os emails")||PASTAS[0]||{id:"INBOX",nome:"Caixa de entrada"};
+  const d=new Date(e.data),f=x=>x.toISOString().slice(0,10).replace(/-/g,"/");
+  const antes=new Date(d.getTime()-864e5),depois=new Date(d.getTime()+864e5);
+  irPasta(todos);BUSCA=`from:${e.remetente} after:${f(antes)} before:${f(depois)}`;$("#busca").value=BUSCA;
+  await carregarLista();
+  const m=LISTA.find(x=>x.gmid===e.gmid);
+  if(!m)return toast("Não achei esse email no Gmail (talvez já tenha saído da lixeira)");
+  await abrir(m.uid);if(resp&&CONVERSA)responder(false);
+}
+function renderLeitura(){
+  const ler=$("#ler");
+  if(VISTA.tipo==="triagem"){const e=TRIADOS.find(x=>x.id===SEL_TRIADO);
+    if(!e)return ler.replaceChildren(el("div",{class:"vazio",style:"flex:1"},el("b",{},"O que a IA decidiu"),el("p",{},"Escolha um email para ver o motivo e corrigir. Cada correção vira regra para o remetente.")));
+    return ler.replaceChildren(el("div",{class:"barra"},el("button",{class:"btn fant so-icone voltar",onclick:voltar,"aria-label":"Voltar"},ic("voltar")),
+        el("button",{class:"btn pri",onclick:()=>abrirNoCorreio(e,true)},ic("responder"),"Responder"),
+        el("button",{class:"btn",onclick:()=>abrirNoCorreio(e,false)},ic("todos"),"Abrir o email"),el("span",{class:"sp"})),
+      el("div",{class:"ler-in"},el("h2",{class:"assunto"},e.assunto||"(sem assunto)"),
+        el("div",{class:"carta"},el("div",{class:"cab"},ava(e.remetente,e.nome),el("div",{},el("b",{},e.nome||e.remetente)," ",el("span",{class:"end"},e.nome?e.remetente:"")),el("span",{class:"dt num"},dt(e.data,true))),
+          e.resumo?el("div",{class:"para"},el("b",{},"Resumo da IA: "),e.resumo):null),
+        cartaoPedido(e,e.precisa_acao,!!e.resumo),
+        cartaoIA(e,e.precisa_acao,()=>{renderTriados();renderLeitura()}),
+        e.aplicado?null:el("p",{class:"modo-txt",style:"margin:0"},"Em simulação: a correção vira regra, mas o email não sai do lugar no Gmail."),
+        el("p",{class:"modo-txt",style:"margin:0"},"Triado em ",dt(e.processado_em,true)," · email #",e.id)));
+  }
+  if(!CONVERSA&&!COMPOR)return ler.replaceChildren(el("div",{class:"vazio",style:"flex:1"},el("b",{},"Escolha um email"),el("p",{},"Ou aperte ",el("b",{},"c")," para escrever um novo.")));
+  const partes=[];
+  if(CONVERSA){
+    const a=atual(),m=LISTA.find(x=>x.uid===ABERTO)||{};
+    partes.push(el("div",{class:"barra"},
+      el("button",{class:"btn fant so-icone voltar",onclick:voltar,"aria-label":"Voltar"},ic("voltar")),
+      el("button",{class:"btn pri",onclick:()=>responder(false),title:"Responder (r)"},ic("responder"),"Responder"),
+      el("button",{class:"btn sec",onclick:()=>responder(true),title:"Responder a todos","aria-label":"Responder a todos"},ic("todos-resp"),el("span",{},"Responder a todos")),
+      el("button",{class:"btn sec",onclick:encaminhar,title:"Encaminhar","aria-label":"Encaminhar"},ic("encaminhar"),el("span",{},"Encaminhar")),
+      el("span",{class:"sp"}),
+      el("button",{class:"btn fant so-icone",onclick:()=>acao(m.estrela?"sem_estrela":"estrela"),title:m.estrela?"Tirar estrela":"Pôr estrela","aria-pressed":String(!!m.estrela),style:m.estrela?"color:var(--acao)":null},ic("estrela")),
+      el("button",{class:"btn fant so-icone",onclick:()=>acao("nao_lido"),title:"Marcar como não lido"},ic("naolido")),
+      el("button",{class:"btn fant so-icone",onclick:()=>acao("arquivar"),title:"Arquivar (e)"},ic("arquivar")),
+      el("button",{class:"btn fant so-icone",onclick:()=>acao("lixeira"),title:"Lixeira (#)"},ic("lixeira"))));
+    const corpo=[el("h2",{class:"assunto"},a.assunto||"(sem assunto)")];
+    if(m.ia)corpo.push(cartaoPedido(m.ia,m.precisa_acao),cartaoIA(m.ia,m.precisa_acao,()=>{renderLista();renderLeitura()}));
+    CONVERSA.conversa.forEach(c=>{
+      const[txt,cit]=separarCitacao(c.texto||"");const recolhe=c.gmid!==CONVERSA.atual&&!EXPANDIDOS.has(c.gmid);
+      const emHTML=c.html&&!COMO_TEXTO.has(c.gmid);
+      const trocar=c.html?el("div",{class:"formato"},el("button",{class:"lnk",onclick:ev=>{ev.stopPropagation();COMO_TEXTO.has(c.gmid)?COMO_TEXTO.delete(c.gmid):COMO_TEXTO.add(c.gmid);renderLeitura()}},emHTML?"Ver como texto":"Ver formatado")):null;
+      const carta=el("div",{class:"carta"+(recolhe?" recolhida":"")},
+        el("div",{class:"cab"},ava(c.de,c.de_nome),el("div",{},el("b",{},c.de_nome||c.de)," ",el("span",{class:"end"},c.de_nome?c.de:"")),el("span",{class:"dt num"},dt(c.data,true))),
+        el("div",{class:"para"},"Para: "+(c.para||"—")+(c.cc?" · Cc: "+c.cc:"")),
+        recolhe?el("button",{class:"btn fant",onclick:()=>expandirCarta(c)},"Carregar mensagem completa"):
+          emHTML?corpoHTML(c):el("div",{class:"corpo"},...linkar(txt||"(sem texto)")),
+        !recolhe&&c.html_limitado?el("p",{class:"modo-txt"},"HTML acima de 2 MB; mostrando a versão em texto para manter a leitura rápida."):null,
+        !emHTML&&cit?el("details",{},el("summary",{},"Texto citado"),el("div",{class:"corpo",style:"margin-left:0"},...linkar(cit))):null,
+        trocar,
+        c.anexos&&c.anexos.length&&c.carregada?el("div",{class:"anexos"},c.anexos.map((x,i)=>el("a",{class:"tag",href:`/api/correio/anexo?gmid=${encodeURIComponent(c.gmid)}&i=${i}`,download:x.nome,title:"Baixar "+x.nome,
+          onclick:()=>toast("Baixando "+x.nome+" para Downloads…")},ic("clipe"),x.nome+" · "+tamanho(x.tamanho)))):null);
+      corpo.push(carta)});
+    if(COMPOR)corpo.push(renderCompor());
+    partes.push(el("div",{class:"ler-in"},corpo));
+  }else partes.push(el("div",{class:"ler-in"},renderCompor()));
+  ler.replaceChildren(...partes);
+  if(COMPOR&&COMPOR.focar){COMPOR.focar=false;const t=COMPOR.tipo==="novo"?$("#c-para"):$("#c-corpo");if(t){t.focus();t.scrollIntoView({block:"center",behavior:"smooth"})}}
+}
+async function acao(qual){
+  try{await req("/api/correio/acao",{pasta:VISTA.id,uid:ABERTO,acao:qual})}catch(e){return toast("Não deu: "+e.message)}
+  const m=LISTA.find(x=>x.uid===ABERTO);
+  if(qual==="estrela"||qual==="sem_estrela"){m.estrela=qual==="estrela";renderLista();renderLeitura();return}
+  if(qual==="nao_lido"){m.lido=false;toast("Marcado como não lido");renderLista();carregarContagem();return}
+  toast(qual==="arquivar"?"Arquivado":"Foi para a lixeira (fica 30 dias)");
+  if(VISTA.id==="INBOX"||qual==="lixeira")LISTA=LISTA.filter(x=>x.uid!==ABERTO);
+  voltar();carregarContagem();
+}
+
+// ---------- escrever ----------
+function citacao(a){return`\n\nEm ${dt(a.data,true)}, ${a.de_nome||a.de} <${a.de}> escreveu:\n`+(a.texto||"").split("\n").map(l=>"> "+l).join("\n")}
+function responder(todos){
+  const a=atual(),minha=a.de===EU;
+  const para=minha?a.para:(a.reply_to||(a.de_nome?`${a.de_nome} <${a.de}>`:a.de));
+  let cc="";
+  if(todos)cc=[minha?"":a.para,a.cc].filter(Boolean).join(", ").split(",").map(s=>s.trim()).filter(s=>s&&!s.toLowerCase().includes(a.de)&&!s.toLowerCase().includes(EU)).join(", ");
+  COMPOR={tipo:"resposta",para,cc,assunto:/^re:/i.test(a.assunto)?a.assunto:"Re: "+a.assunto,corpo:"",instrucao:"",em_resposta:a.message_id,referencias:a.references,citar:true,citacao:citacao(a),pasta:VISTA.id,uid:ABERTO,sugestao:null,escrevendo:false,focar:true};
+  renderLeitura();
+}
+function encaminhar(){const a=atual();
+  COMPOR={tipo:"encaminhar",para:"",cc:"",assunto:"Enc: "+a.assunto,corpo:"",instrucao:"",citar:true,
+    anexos:(a.anexos||[]).map((x,i)=>({nome:x.nome,tamanho:x.tamanho,orig:i})),gmid_orig:a.gmid,
+    citacao:`\n\n---------- Mensagem encaminhada ----------\nDe: ${a.de_nome} <${a.de}>\nData: ${dt(a.data,true)}\nAssunto: ${a.assunto}\nPara: ${a.para}\n\n${a.texto}`,sugestao:null,escrevendo:false,focar:true};
+  renderLeitura()}
+function novo(){if(VISTA.tipo!=="pasta"&&VISTA.tipo!=="triagem")irPasta(PASTAS[0]||{id:"INBOX",nome:"Caixa de entrada"});
+  if(VISTA.tipo==="triagem")irPasta(PASTAS[0]||{id:"INBOX",nome:"Caixa de entrada"});
+  ABERTO=null;CONVERSA=null;document.body.classList.add("aberto");renderLista();
+  COMPOR={tipo:"novo",para:"",cc:"",assunto:"",corpo:"",instrucao:"",citar:false,citacao:"",sugestao:null,escrevendo:false,focar:true};renderLeitura()}
+function tamanho(b){return b>=1048576?(b/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(b/1024))+" KB"}
+// o Gmail aceita 25 MB por email; em base64 os anexos crescem 4/3, então sobram ~18 MB
+const LIMITE_ANEXOS=25*1024*1024*3/4;
+function adicionarArquivos(lista){
+  const C=COMPOR;if(!C)return;C.anexos=C.anexos||[];
+  for(const f of lista){
+    const total=C.anexos.reduce((s,x)=>s+x.tamanho,0)+f.size;
+    if(total>LIMITE_ANEXOS){toast(`${f.name} passa do limite: o Gmail aceita até 18 MB de anexos por email`);continue}
+    const item={nome:f.name,tipo:f.type||"application/octet-stream",tamanho:f.size,dados:null};C.anexos.push(item);
+    const r=new FileReader();
+    r.onload=()=>{item.dados=String(r.result).split(",")[1]||"";if(COMPOR===C)renderLeitura()};
+    r.onerror=()=>{C.anexos=C.anexos.filter(x=>x!==item);toast("Não consegui ler "+f.name);if(COMPOR===C)renderLeitura()};
+    r.readAsDataURL(f)}
+  renderLeitura()}
+function renderCompor(){
+  const C=COMPOR,bind=k=>ev=>{C[k]=ev.target.value};
+  const titulo={resposta:"Responder",encaminhar:"Encaminhar",novo:"Novo email"}[C.tipo];
+  const anexos=C.anexos||[];
+  const arquivo=el("input",{type:"file",multiple:true,hidden:true,onchange:ev=>{adicionarArquivos([...ev.target.files]);ev.target.value=""}});
+  return el("div",{class:"compor",
+      ondragover:ev=>{if(ev.dataTransfer&&[...ev.dataTransfer.types].includes("Files")){ev.preventDefault();ev.currentTarget.classList.add("soltando")}},
+      ondragleave:ev=>{if(!ev.currentTarget.contains(ev.relatedTarget))ev.currentTarget.classList.remove("soltando")},
+      ondrop:ev=>{if(!ev.dataTransfer||!ev.dataTransfer.files.length)return;ev.preventDefault();ev.currentTarget.classList.remove("soltando");adicionarArquivos([...ev.dataTransfer.files])}},
+    el("div",{class:"tit"},titulo,el("button",{class:"btn fant so-icone","aria-label":"Descartar",title:"Descartar",onclick:()=>{COMPOR=null;if(!CONVERSA)document.body.classList.remove("aberto");renderLeitura()}},ic("fechar"))),
+    el("div",{class:"campo"},el("label",{for:"c-para"},"Para"),el("input",{id:"c-para",value:C.para,oninput:bind("para"),placeholder:"nome@exemplo.com"})),
+    el("div",{class:"campo"},el("label",{for:"c-cc"},"Cc"),el("input",{id:"c-cc",value:C.cc,oninput:bind("cc")})),
+    el("div",{class:"campo"},el("label",{for:"c-ass"},"Assunto"),el("input",{id:"c-ass",value:C.assunto,oninput:bind("assunto")})),
+    el("div",{class:"pedido"},ic("ia"),
+      el("input",{value:C.instrucao,oninput:bind("instrucao"),"aria-label":"Pedido para a IA",placeholder:C.tipo==="resposta"?"O que responder? (ex.: aceitar a data, pedir mais prazo)":"O que você quer dizer?",
+        onkeydown:ev=>{if(ev.key==="Enter"){ev.preventDefault();sugerir()}}}),
+      el("button",{class:"btn",onclick:sugerir,disabled:C.escrevendo},C.corpo.trim()?"Melhorar com IA":"Sugerir com IA")),
+    C.escrevendo?el("div",{class:"escrevendo","aria-label":"A IA está escrevendo"},el("i",{style:"width:92%"}),el("i",{style:"width:78%"}),el("i",{style:"width:85%"}),el("i",{style:"width:40%"})):null,
+    C.sugestao?el("div",{class:"sugestao revela"},C.sugestao,el("div",{class:"ac"},
+      el("button",{class:"btn pri",onclick:()=>{C.corpo=C.sugestao;C.sugestao=null;C.revelar=true;renderLeitura()}},"Usar esta versão"),
+      el("button",{class:"btn fant",onclick:()=>{C.sugestao=null;renderLeitura()}},"Descartar"))):null,
+    el("textarea",{id:"c-corpo",class:C.revelar?"revela":null,oninput:bind("corpo"),"aria-label":"Texto do email",onkeydown:ev=>{if(ev.key==="Enter"&&(ev.ctrlKey||ev.metaKey))enviar()},placeholder:"Escreva aqui, ou peça um rascunho à IA acima."},C.corpo),
+    anexos.length?el("div",{class:"c-anexos","aria-label":"Anexos"},anexos.map(x=>el("span",{class:"tag"},ic("clipe"),
+      x.nome+" · "+(x.orig===undefined&&x.dados===null?"lendo…":tamanho(x.tamanho)),
+      el("button",{"aria-label":"Tirar "+x.nome,title:"Tirar anexo",onclick:()=>{C.anexos=C.anexos.filter(y=>y!==x);renderLeitura()}},ic("fechar"))))):null,
+    el("div",{class:"rodape"},
+      arquivo,el("button",{class:"btn fant",title:"Anexar arquivos (ou arraste para cá)",onclick:()=>arquivo.click()},ic("clipe"),"Anexar"),
+      C.citacao?el("label",{},el("input",{type:"checkbox",checked:C.citar,onchange:ev=>{C.citar=ev.target.checked}})," ",C.tipo==="encaminhar"?"Incluir a mensagem original":"Citar a mensagem anterior"):null,
+      el("span",{class:"sp"}),el("span",{},el("kbd",{},"Ctrl")," + ",el("kbd",{},"Enter")),
+      el("button",{class:"btn pri",id:"c-enviar",onclick:enviar},ic("enviar"),"Enviar")));
+}
+async function sugerir(){
+  const C=COMPOR;if(!C||C.escrevendo)return;
+  if(C.tipo==="novo"&&!C.instrucao.trim()&&!C.corpo.trim())return toast("Diga à IA o que quer escrever, ou escreva um rascunho");
+  C.escrevendo=true;C.revelar=false;renderLeitura();
+  try{
+    const r=await req("/api/correio/sugerir",{para:C.para,assunto:C.assunto,rascunho:C.corpo,instrucao:C.instrucao,pasta:C.tipo==="resposta"?C.pasta:null,uid:C.tipo==="resposta"?C.uid:null});
+    if(COMPOR!==C)return;
+    if(!C.assunto&&r.assunto)C.assunto=r.assunto;
+    if(!C.corpo.trim()){C.corpo=r.corpo;C.revelar=true}else C.sugestao=r.corpo;
+  }catch(e){toast("A IA não conseguiu: "+e.message)}
+  C.escrevendo=false;if(COMPOR===C)renderLeitura();
+}
+async function enviar(){
+  const C=COMPOR;if(!C)return;
+  if(!C.para.trim())return toast("Faltou o destinatário");
+  const anexos=C.anexos||[];
+  if(!C.corpo.trim()&&!anexos.length)return toast("O email está vazio");
+  if(anexos.some(x=>x.orig===undefined&&x.dados===null))return toast("Espere os anexos terminarem de carregar");
+  if(/\[[^\]\n]{2,40}\]/.test(C.corpo)&&!confirm("Ainda tem marcadores [entre colchetes] para completar. Enviar mesmo assim?"))return;
+  const qtd=anexos.length?` com ${anexos.length} ${anexos.length>1?"anexos":"anexo"}`:"";
+  if(!confirm(`Enviar para ${C.para}${C.cc?" (cc: "+C.cc+")":""}${qtd}?`))return;
+  const b=$("#c-enviar");b.disabled=true;b.lastChild.textContent="Enviando…";
+  try{
+    await req("/api/correio/enviar",{para:C.para,cc:C.cc,assunto:C.assunto,corpo:C.corpo+(C.citar?C.citacao:""),em_resposta:C.em_resposta||"",referencias:C.referencias||"",
+      anexos:anexos.filter(x=>x.orig===undefined).map(({nome,tipo,dados})=>({nome,tipo,dados})),
+      anexos_originais:{gmid:C.gmid_orig||"",indices:anexos.filter(x=>x.orig!==undefined).map(x=>x.orig)}});
+    carregarContagem();
+    toast("Enviado");COMPOR=null;if(CONVERSA&&ABERTO)abrir(ABERTO);else{document.body.classList.remove("aberto");renderLeitura()}
+  }catch(e){b.disabled=false;b.lastChild.textContent="Enviar";toast("Não enviou: "+e.message)}
+}
+
+// ---------- telas largas ----------
+function md(txt){
+  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const inl=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
+  let h="",ul=false;
+  for(const l of txt.split("\n")){
+    if(l.startsWith("- ")){if(!ul){h+="<ul>";ul=true}h+="<li>"+inl(l.slice(2))+"</li>";continue}
+    if(ul){h+="</ul>";ul=false}
+    if(l.startsWith("## "))h+="<h2>"+inl(l.slice(3))+"</h2>";else if(l.startsWith("# "))h+="<h1>"+inl(l.slice(2))+"</h1>";
+    else if(l==="---")h+="<hr>";else if(l.trim())h+="<p>"+inl(l)+"</p>"}
+  return h+(ul?"</ul>":"")}
+async function renderTela(){
+  const ler=$("#ler"),t=VISTA.tipo;
+  if(t==="marcadores"){
+    const pai=el("select",{class:"sel","aria-label":"Categoria pai"},el("option",{value:""},"Categoria principal"),META.categorias.filter(c=>!c.includes("/")).map(c=>el("option",{value:c},c)));
+    const nome=el("input",{placeholder:"Nome da categoria ou subcategoria","aria-label":"Nome do marcador"});
+    const descricao=el("input",{placeholder:"O que pertence aqui (opcional)","aria-label":"Descrição"});
+    const criar=async()=>{const n=nome.value.trim();if(!n)return toast("Escreva um nome");
+      const caminho=pai.value?`${pai.value}/${n}`:n;
+      try{await req("/api/categoria",{nome:caminho,descricao:descricao.value});META=await req("/api/meta");toast("Marcador criado");renderTela()}
+      catch(e){toast("Não criei: "+e.message)}};
+    nome.addEventListener("keydown",ev=>{if(ev.key==="Enter")criar()});
+    const linhas=META.categorias.map(c=>{const[p,filha]=c.split("/");return el("div",{class:"linha-config"},ic("rotulo"),el("span",{style:filha?"padding-left:20px":""},filha?`${p} / ${filha}`:p))});
+    return ler.replaceChildren(el("div",{class:"tela"},el("h1",{},"Marcadores"),
+      el("p",{class:"sub"},"Crie categorias e subcategorias. Elas aparecem como marcadores quando um email recebe essa classificação."),
+      el("div",{class:"bloco form"},pai,nome,descricao,el("button",{class:"btn pri",onclick:criar},"Criar marcador")),
+      el("div",{class:"bloco"},el("h2",{},"Categorias"),...linhas)));
+  }
+  if(t==="resumo"){
+    let r;try{r=await req("/api/resumo")}catch(e){r={nome:null}}
+    if(VISTA.tipo!=="resumo")return;
+    const corpo=el("div",{class:"md"});if(r.nome)corpo.innerHTML=md(r.texto); // md() escapa o texto
+    return ler.replaceChildren(el("div",{class:"tela"},
+      el("div",{style:"display:flex;align-items:center;gap:12px"},el("h1",{style:"flex:1"},"Resumo do dia"),el("button",{class:"btn",onclick:()=>rodar("resumo"),disabled:ESTADO&&ESTADO.job.rodando},ic("atualizar"),"Gerar de novo")),
+      r.nome?corpo:el("div",{class:"vazio"},el("b",{},"Ainda não tem resumo"),el("p",{},"A rotina das 7h escreve um por dia. Você também pode gerar agora."))));
+  }
+  if(t==="regras"){
+    let regras=[];try{regras=await req("/api/regras")}catch(e){toast("Erro: "+e.message)}
+    if(VISTA.tipo!=="regras")return;
+    const alvo=el("input",{placeholder:"remetente@exemplo.com ou @dominio.com","aria-label":"Remetente ou domínio"});
+    const acaoS=el("select",{class:"sel","aria-label":"Ação"},META.acoes.map(a=>el("option",{value:a},ACAO_TXT[a])));
+    const catS=el("select",{class:"sel","aria-label":"Categoria"},el("option",{value:""},"Categoria da IA"),META.categorias.map(c=>el("option",{value:c},c)));
+    let editando=false;
+    const salvar=el("button",{class:"btn pri"},"Criar regra");
+    const cancelar=el("button",{class:"btn",style:"display:none"},"Cancelar edição");
+    cancelar.onclick=()=>{editando=false;alvo.value="";salvar.textContent="Criar regra";cancelar.style.display="none"};
+    const criar=async()=>{if(!alvo.value.trim())return toast("Escreva o remetente ou @domínio");
+      try{await req("/api/regra",{alvo:alvo.value.trim(),acao:acaoS.value,categoria:catS.value});toast(editando?"Regra atualizada":"Regra criada");renderTela();estado()}catch(e){toast("Não salvei: "+e.message)}};
+    salvar.onclick=criar;
+    const editar=r=>{editando=true;alvo.value=r.alvo;acaoS.value=r.acao;catS.value=r.categoria||"";salvar.textContent="Salvar regra";cancelar.style.display="";alvo.focus()};
+    alvo.addEventListener("keydown",ev=>{if(ev.key==="Enter")criar()});
+    const origem={manual:"sua",correcao:"de uma correção",auto:"automática"};
+    return ler.replaceChildren(el("div",{class:"tela"},el("h1",{},"Regras"),
+      el("p",{class:"sub"},"Regras mandam antes da IA. Uma correção mais recente atualiza a regra do remetente; uma regra manual mais recente continua valendo."),
+      el("div",{class:"bloco form"},alvo,acaoS,catS,salvar,cancelar),
+      regras.length?el("div",{class:"bloco"},el("table",{},el("thead",{},el("tr",{},["Remetente","Ação","Categoria","Origem",""].map(x=>el("th",{},x)))),
+        el("tbody",{},regras.map(r=>el("tr",{},el("td",{},r.alvo),el("td",{},el("span",{class:"tag "+r.acao},ACAO_TXT[r.acao]||r.acao)),el("td",{},r.categoria||"—"),el("td",{style:"color:var(--tx2)"},origem[r.origem]||r.origem),
+          el("td",{},el("button",{class:"btn fant",onclick:()=>editar(r)},"Editar"),el("button",{class:"btn fant",onclick:async()=>{if(!confirm(`Apagar a regra de ${r.alvo}?`))return;await req("/api/regra/apagar",{alvo:r.alvo});toast("Regra apagada");renderTela();estado()}},"Apagar")))))))
+      :el("div",{class:"vazio bloco"},el("b",{},"Nenhuma regra ainda"),el("p",{},"Corrija a IA em qualquer email e a correção vira regra para aquele remetente."))));
+  }
+  if(t==="tarefas"){
+    const s=ESTADO||{job:{log:[]}},j=s.job,r=j.rodando;
+    const catReprocessar=el("select",{class:"sel","aria-label":"Categoria para reclassificar"},META.categorias.map(c=>el("option",{value:c},c)));
+    const tarefaCategoria=el("button",{class:"tarefa",disabled:r,onclick:()=>rodar("triar",{categoria:catReprocessar.value})},
+      el("b",{},ic("ia"),"Reclassificar categoria"),el("span",{},"Reavalia os emails dessa categoria e pode movê-los para qualquer outra. Correções suas e ações atuais são preservadas."));
+    const tarefa=(cmd,icone,nome,desc,extra)=>el("button",{class:"tarefa",disabled:r,onclick:()=>{
+      if(cmd==="migrar-marcadores"&&!confirm("Copiar os emails de IA/… para os marcadores diretos e remover os rótulos IA antigos? Nenhum email será apagado."))return;
+      rodar(cmd,extra)}},el("b",{},ic(icone),nome),el("span",{},desc));
+    return ler.replaceChildren(el("div",{class:"tela"},el("h1",{},"Tarefas"),
+      el("div",{class:"bloco numeros"},[["triados",s.triados],["aplicados no Gmail",s.aplicados],["correções suas",s.correcoes],["regras",s.regras]].map(([n,v])=>el("div",{},el("b",{class:"num"},v??"—"),el("span",{},n))),
+        el("div",{},el("b",{style:"font-size:16px;margin-top:6px"},s.modelo||"—"),el("span",{},"modelo local"))),
+      el("div",{class:"tarefas"},
+        el("div",{class:"bloco form"},catReprocessar,tarefaCategoria),
+        tarefa("triar","play","Triar agora","Classifica os emails dos últimos 3 dias.",{dias:3,limite:150}),
+        tarefa("triar","todos","Triar a caixa toda","Separa toda a caixa de entrada em categorias, criando novas se precisar. Demora; retoma de onde parou.",{tudo:true}),
+        tarefa("triar","rotulo","Triar Outros de novo","Reclassifica tudo que a IA pôs em Outros, na caixa e arquivado. O que você corrigiu fica como está.",{outros:true}),
+        tarefa("aprender","atualizar","Aprender","Lê o que você mudou no Gmail e vira regra."),
+        tarefa("resumo","resumo","Gerar resumo","Escreve o resumo das últimas 24 h."),
+        tarefa("pedidos","lixeira","Limpar pedidos","Pedido entregue há 2 dias vai para a lixeira; nota fiscal fica arquivada."),
+        tarefa("ofertas","lixeira","Limpar ofertas da Steam","Quando a promoção da lista de desejos acaba na loja, o email vai para a lixeira."),
+        tarefa("codigos","lixeira","Limpar códigos vencidos","Move códigos com prazo explícito e já vencido para a lixeira recuperável."),
+        tarefa("migrar-marcadores","rotulo","Migrar marcadores IA antigos","Copia IA/… para marcadores diretos e remove os rótulos antigos; emails são preservados."),
+        tarefa("diario","ia","Rotina completa","Aprender, triar, limpar pedidos, ofertas e códigos vencidos, depois resumir, como às 7h.")),
+      el("div",{},el("p",{class:"modo-txt",style:"margin:0 0 8px"},j.cmd?`Última tarefa: ${j.cmd}`+(r?" (rodando)":j.fim===null?"":j.fim===0?" (terminou bem)":` (falhou, código ${j.fim})`):"Nenhuma tarefa rodou desde que o Selo abriu."),
+        el("div",{id:"progTarefas",style:"margin:0 0 12px"},barra(j)),
+        (j.log||[]).length?el("pre",{class:"log",id:"log"},j.log.join("\n")):null)));
+  }
+}
+async function rodar(cmd,extra={}){
+  try{const r=await req("/api/rodar",{cmd,...extra});toast(r.msg||("Começou: "+cmd))}catch(e){toast("Não comecei: "+e.message)}
+  estado();
+}
+
+// ---------- estado e atalhos ----------
+async function estado(){
+  try{ESTADO=await req("/api/estado")}catch{return}
+  const r=ESTADO.job.rodando;renderModo();
+  if(rodavaAntes&&!r){toast(ESTADO.job.fim===0?"Terminou: "+ESTADO.job.cmd:"Falhou: "+ESTADO.job.cmd+" (veja Tarefas)");carregarTriadosNav();recarregarPastas();
+    if(VISTA.tipo==="triagem")carregarTriagem();else if(VISTA.tipo==="pasta")carregarLista(false,true,true);else renderTela()}
+  else if(VISTA.tipo==="tarefas"){const pg=$("#progTarefas");if(pg)pg.replaceChildren(...[barra(ESTADO.job)].filter(Boolean));const lg=$("#log");if(lg&&r){const fim=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-8;lg.textContent=ESTADO.job.log.join("\n");if(fim)lg.scrollTop=lg.scrollHeight}else if(!r&&!lg)renderTela()}
+  rodavaAntes=r;
+}
+async function carregarTriadosNav(){try{if(VISTA.tipo!=="triagem")TRIADOS=await req("/api/emails?horas=168");renderNav()}catch{}}
+$("#escrever").onclick=novo;
+$("#busca").addEventListener("keydown",e=>{if(e.key==="Enter"){BUSCA=e.target.value.trim();if(VISTA.tipo!=="pasta")irPasta(PASTAS[0]);FILTRO="todos";carregarLista()}
+  if(e.key==="Escape"){e.target.value="";if(BUSCA){BUSCA="";carregarLista()}e.target.blur()}});
+$("#ordenar").addEventListener("change",e=>{ORDENACAO=e.target.value;renderLista()});
+document.addEventListener("keydown",e=>{
+  const foco=document.activeElement;
+  if(/TEXTAREA|SELECT/.test(foco.tagName)||(foco.tagName==="INPUT"&&foco.type!=="checkbox")||e.ctrlKey||e.metaKey||e.altKey)return;
+  const lista=VISTA.tipo==="pasta"?LISTA:[];
+  if(e.key==="c"){e.preventDefault();novo()}
+  else if(e.key==="/"){e.preventDefault();$("#busca").focus()}
+  else if(e.key==="r"&&CONVERSA){e.preventDefault();responder(false)}
+  else if(e.key==="x"&&ABERTO!==null&&VISTA.tipo==="pasta"){const vis=visiveis(),i=vis.findIndex(m=>m.uid===ABERTO);if(i>=0)marcar(vis,i,!SEL.has(ABERTO),false)}
+  else if(e.key==="e"&&(SEL.size||SELECIONOU_TODOS))acaoLote("arquivar");
+  else if(e.key==="#"&&(SEL.size||SELECIONOU_TODOS))acaoLote("lixeira");
+  else if(e.key==="e"&&CONVERSA)acao("arquivar");
+  else if(e.key==="#"&&CONVERSA)acao("lixeira");
+  else if(e.key==="Escape"&&(SEL.size||SELECIONOU_TODOS)){limparSel();renderLista()}
+  else if(e.key==="Escape"&&(CONVERSA||COMPOR))voltar();
+  else if((e.key==="j"||e.key==="k")&&lista.length){const i=lista.findIndex(m=>m.uid===ABERTO);const n=Math.max(0,Math.min(lista.length-1,i+(e.key==="j"?1:-1)));if(i<0||n!==i)abrir(lista[i<0?0:n].uid)}
+});
+// ---------- primeira vez ----------
+function avisoOllama(cfg){
+  if(!cfg.ollama)return el("p",{},"O Ollama não está respondendo. Instale em ollama.com e deixe ele aberto: sem ele a triagem não roda, mas o correio funciona.");
+  if(!cfg.modelo_ok)return el("p",{},"Falta baixar o modelo da IA. No terminal: ",el("code",{},"ollama pull "+cfg.modelo));
+  return null}
+function boasVindas(cfg){return new Promise(pronto=>{
+  const ent=(id,tipo,valor,extra={})=>el("input",{id,type:tipo,value:valor||"",autocomplete:"off",spellcheck:"false",...extra});
+  const erro=el("div",{class:"erro",role:"alert"});
+  const salvar=el("button",{class:"btn pri",type:"submit"},"Entrar");
+  const form=el("form",{class:"caixa",onsubmit:async ev=>{ev.preventDefault();erro.textContent="";salvar.disabled=true;salvar.textContent="Testando o login…";
+      try{const r=await req("/api/configurar",{email:$("#bv-email").value,senha:$("#bv-senha").value,nome:$("#bv-nome").value,perfil:$("#bv-perfil").value});
+        const av=avisoOllama(r);
+        if(!av){fundo.remove();pronto();return}
+        form.replaceChildren(el("img",{src:"/marca.svg",width:56,height:56,alt:""}),el("h1",{},"Conta conectada"),av,
+          el("p",{},"Enquanto isso, o Selo fica em modo simulação: mostra o que faria sem mexer no seu Gmail."),
+          el("div",{class:"fim"},el("button",{class:"btn pri",type:"button",onclick:()=>{fundo.remove();pronto()}},"Continuar")))}
+      catch(e){erro.textContent=e.message;salvar.disabled=false;salvar.textContent="Entrar"}}},
+    el("img",{src:"/marca.svg",width:56,height:56,alt:""}),
+    el("h1",{},"Bem-vindo ao Selo"),
+    el("p",{},"Ele separa o seu Gmail com uma IA que roda neste computador. Nada do seu email sai daqui."),
+    el("label",{for:"bv-email"},"Email do Gmail"),ent("bv-email","email",cfg.email,{required:true,placeholder:"voce@gmail.com"}),
+    el("label",{for:"bv-senha"},"Senha de app"),ent("bv-senha","password","",{required:true,placeholder:"abcd efgh ijkl mnop"}),
+    el("div",{class:"dica"},"Não é a senha normal. Crie uma em myaccount.google.com/apppasswords (precisa da verificação em duas etapas)."),
+    el("label",{for:"bv-nome"},"Seu nome"),ent("bv-nome","text",cfg.nome,{placeholder:"Como aparece nos emails que você manda"}),
+    el("label",{for:"bv-perfil"},"Sobre você (opcional)"),
+    el("textarea",{id:"bv-perfil",placeholder:"Ex.: Sou professora de química e faço mestrado na UFRGS."},cfg.perfil||""),
+    el("div",{class:"dica"},"Uma ou duas frases ajudam a IA a reconhecer o que é trabalho, estudo ou pessoal."),
+    erro,el("div",{class:"fim"},salvar));
+  const fundo=el("div",{id:"boasvindas"},form);document.body.append(fundo);$("#bv-email").focus()})}
+(async()=>{
+  const cfg=await req("/api/configuracao").catch(()=>null);
+  if(cfg&&!cfg.credenciais)await boasVindas(cfg);
+  else if(cfg){const av=avisoOllama(cfg);if(av)setTimeout(()=>toast(av.textContent),1500)}
+  renderLeitura();navEsqueleto();
+  // as pastas vêm do Gmail e são o pedido mais lento: começa junto com os outros
+  const pastas=req("/api/correio/pastas");pastas.catch(()=>{});
+  try{META=await req("/api/meta")}catch{}
+  req("/api/correio/eu").then(r=>{EU=r.email}).catch(()=>{});
+  await estado();
+  try{PASTAS=await pastas}catch(e){PASTAS=[{id:"INBOX",nome:"Caixa de entrada",especial:true}];toast("Não consegui listar as pastas: "+e.message)}
+  renderNav();carregarTriadosNav();carregarLista();carregarContagem();
+  setInterval(estado,2000);
+  setInterval(()=>{if(document.visibilityState==="visible")carregarContagem()},120000);
+  setInterval(()=>{if(VISTA.tipo==="pasta"&&!BUSCA&&document.visibilityState==="visible")carregarLista(false,true,true)},60000);
+})();
+</script>
+</body></html>
