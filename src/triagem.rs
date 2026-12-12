@@ -227,9 +227,9 @@ fn buscar_inbox(imap: &mut Imap, pasta: &str, alvo: &Alvo, limite: usize, con: &
         Alvo::Dias(dias) => imap.buscar_gmail(&format!("newer_than:{dias}d"))?,
         Alvo::Outros => imap.buscar_gmail("{label:Outros label:ia-outros}")?,
         Alvo::Categoria(cat) => {
-            let mut encontrados = imap.buscar(&format!("X-GM-LABELS {}", rotulo_q(cat)))?;
-            // Recupera mensagens indexadas nessa categoria quando a busca por
-            // X-GM-LABELS do Gmail não as devolve (os IDs ainda são validados no Gmail).
+            let mut encontrados = imap.buscar_rotulo(cat)?;
+            // Também os indexados nessa categoria no banco que ainda existem no
+            // Gmail, mesmo que o marcador já tenha saído deles.
             let ids = {
                 let mut st = con.prepare(
                     "SELECT DISTINCT e.gmid FROM emails e LEFT JOIN feedback f ON f.gmid=e.gmid

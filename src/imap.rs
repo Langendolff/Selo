@@ -237,6 +237,21 @@ impl Imap {
         Ok(uids_da_busca(&r))
     }
 
+    /// Emails com o marcador na pasta aberta. Na busca o Gmail quer o nome em
+    /// UTF-8 com CHARSET; o UTF-7 de [`rotulo_q`] só vale em STORE/FETCH (com
+    /// ele, "Finanças" devolvia zero).
+    pub fn buscar_rotulo(&mut self, nome: &str) -> Result<Vec<u32>> {
+        let r = if nome.is_ascii() {
+            self.comando(&format!("UID SEARCH X-GM-LABELS {}", q(nome)))?
+        } else {
+            self.comando_literal("UID SEARCH CHARSET UTF-8 X-GM-LABELS", Some(nome.as_bytes()))?
+        };
+        if !r.ok {
+            bail!("busca pelo marcador {nome} falhou: {}", r.status);
+        }
+        Ok(uids_da_busca(&r))
+    }
+
     pub fn buscar_msgid(&mut self, gmid: &str) -> Result<Vec<u32>> {
         self.buscar(&format!("X-GM-MSGID {}", so_digitos(gmid)))
     }
@@ -479,5 +494,23 @@ mod testes {
     fn literal_no_fim_da_linha() {
         assert_eq!(tamanho_literal(b"* 1 FETCH (BODY[] {123}\r\n"), Some(123));
         assert_eq!(tamanho_literal(b"* OK pronto\r\n"), None);
+    }
+}
+
+
+#[cfg(test)]
+mod gmail_real {
+    /// Contra o Gmail de verdade, só leitura (EXAMINE). `cargo test -- --ignored`.
+    #[test]
+    #[ignore]
+    fn busca_por_marcador_com_acento() {
+        let mut i = crate::config::conectar().unwrap();
+        let todos = i.pasta_especial("\\All").unwrap();
+        i.abrir(&todos, true).unwrap();
+        let rotulo = i.buscar_rotulo("Finanças").unwrap().len();
+        let raw = i.buscar_gmail("label:Finanças").unwrap().len();
+        eprintln!("Finanças: buscar_rotulo={rotulo} X-GM-RAW={raw}");
+        assert_eq!(rotulo, raw);
+        assert!(rotulo > 0, "a conta não tem email em Finanças para comparar");
     }
 }
