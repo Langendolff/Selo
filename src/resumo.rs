@@ -36,19 +36,22 @@ pub fn resumo(horas: i64, modelo: Option<&str>) -> Result<String> {
             .take(60)
             .map(|r| format!("- [{}] {}: {} — {}", s(r, "categoria"), quem(r), s(r, "assunto"), s(r, "resumo")))
             .collect();
+        let idioma = c.idioma();
         destaques = match ia::chat(
             modelo.unwrap_or(&c.modelo_resumo),
             &[
                 ia::sistema(format!(
-                    "Você escreve o resumo diário de email de {}, em português do Brasil, direto e curto, \
+                    "Você escreve o resumo diário de email de {}, em {idioma}, direto e curto, \
                      em texto corrido (sem negrito nem títulos). Só use o que está na lista. \
                      Não exagere nem interprete: 'novo acesso' não é 'acesso não autorizado'. \
-                     Emails parecidos viram uma frase só. Não comente sobre o próprio resumo.",
+                     Emails parecidos viram uma frase só. Não comente sobre o próprio resumo. \
+                     Escreva sempre em {idioma}, mesmo quando os emails estão em outro idioma.",
                     c.nome_curto()
                 )),
+                // repetir o idioma no fim: modelo pequeno tende a seguir o idioma da lista
                 ia::usuario(format!(
                     "Em no máximo 4 frases, diga o que importa hoje nestes emails \
-                     (o que pede ação primeiro, depois o resto):\n{}",
+                     (o que pede ação primeiro, depois o resto):\n{}\n\nResponda em {idioma}.",
                     lista.join("\n")
                 )),
             ],

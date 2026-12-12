@@ -92,6 +92,9 @@ pub struct Config {
     /// Categorias que a IA sozinha nunca manda para a lixeira (só regra sua pode).
     pub protegidas: Vec<String>,
     pub ollama: String,
+    /// Idioma em que a IA escreve resumos, motivos, pedidos e categorias novas
+    /// (ex.: "português do Brasil", "English"). Vazio segue o idioma do sistema.
+    pub idioma: String,
 }
 
 impl Default for Config {
@@ -109,6 +112,7 @@ impl Default for Config {
             dominios: BTreeMap::new(),
             protegidas: ["Pessoal", "Trabalho e estudos", "Projetos", "Finanças"].map(String::from).to_vec(),
             ollama: "http://localhost:11434".into(),
+            idioma: String::new(),
         }
     }
 }
@@ -120,7 +124,26 @@ impl Config {
             return Ok(Config::default());
         }
         let t = std::fs::read_to_string(&p)?;
-        serde_json::from_str(&t).with_context(|| format!("config inválida em {}", p.display()))
+        let mut c: Config = serde_json::from_str(&t).with_context(|| format!("config inválida em {}", p.display()))?;
+        if c.trocar_modelos_que_pensam() {
+            // grava logo, para o aviso "falta baixar o modelo" aparecer com o nome novo
+            let _ = c.salvar();
+        }
+        Ok(c)
+    }
+
+    /// O `qwen3:4b` do Ollama virou um modelo que sempre pensa: ignora `think: false` e escreve
+    /// o raciocínio, em inglês, dentro da resposta (inclusive dentro do JSON da triagem).
+    /// A versão instruct é o mesmo tamanho sem isso. Devolve se trocou algo.
+    fn trocar_modelos_que_pensam(&mut self) -> bool {
+        let mut trocou = false;
+        for m in [&mut self.modelo_triagem, &mut self.modelo_resumo, &mut self.modelo_escrita] {
+            if m == "qwen3:4b" || m == "qwen3:4b-thinking" {
+                *m = "qwen3:4b-instruct".into();
+                trocou = true;
+            }
+        }
+        trocou
     }
 
     pub fn salvar(&self) -> Result<()> {
@@ -152,8 +175,48 @@ impl Config {
             .map(|(c, _)| c.clone())
     }
 
+    /// O idioma das respostas da IA: o escolhido, senão o do sistema.
+    pub fn idioma(&self) -> String {
+        let i = self.idioma.trim();
+        if i.is_empty() { idioma_do_sistema().to_string() } else { i.to_string() }
+    }
+
     pub fn protegida(&self, categoria: &str) -> bool {
         self.protegidas.iter().any(|p| categoria == p || categoria.starts_with(&format!("{p}/")))
+    }
+}
+
+/// Idiomas que dá para escolher: (código, nome que vai no prompt).
+pub const IDIOMAS: &[(&str, &str)] = &[
+    ("pt-BR", "português do Brasil"),
+    ("pt-PT", "português de Portugal"),
+    ("en", "English"),
+    ("es", "español"),
+    ("fr", "français"),
+    ("de", "Deutsch"),
+    ("it", "italiano"),
+];
+
+/// O idioma pelo `LC_ALL`/`LC_MESSAGES`/`LANG` do sistema; sem nenhum, português do Brasil.
+pub fn idioma_do_sistema() -> &'static str {
+    let var = ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(|v| std::env::var(v).ok())
+        .find(|v| !v.is_empty() && v != "C" && v != "POSIX" && !v.starts_with("C."))
+        .unwrap_or_default();
+    idioma_de_locale(&var)
+}
+
+/// "pt_BR.UTF-8" → português do Brasil, "es_AR" → español.
+/// Inglês e o que não está na lista caem em português do Brasil: a interface do Selo é em
+/// português, e muita gente que fala português deixa o Linux em en_US. English se escolhe na tela.
+pub fn idioma_de_locale(locale: &str) -> &'static str {
+    let l = locale.split(['.', '@']).next().unwrap_or("").replace('_', "-").to_lowercase();
+    let lingua = l.split('-').next().unwrap_or("");
+    match lingua {
+        "pt" if l == "pt-pt" => "português de Portugal",
+        "pt" | "" | "en" => "português do Brasil",
+        _ => IDIOMAS.iter().find(|(c, _)| c.eq_ignore_ascii_case(lingua)).map(|(_, n)| *n).unwrap_or("português do Brasil"),
     }
 }
 
@@ -163,7 +226,7 @@ pub fn modelo_pela_memoria() -> &'static str {
     match memoria_gb() {
         Some(gb) if gb >= 14.0 => "qwen3:8b",
         Some(gb) if gb < 7.0 => "qwen3:1.7b",
-        _ => "qwen3:4b",
+        _ => "qwen3:4b-instruct",
     }
 }
 
@@ -228,4 +291,34 @@ pub fn agora() -> String {
 
 pub fn ha(horas: i64) -> String {
     (chrono::Local::now() - chrono::Duration::hours(horas)).format("%Y-%m-%dT%H:%M:%S").to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn idioma_pelo_locale() {
+        assert_eq!(idioma_de_locale("pt_BR.UTF-8"), "português do Brasil");
+        assert_eq!(idioma_de_locale("pt_PT.UTF-8"), "português de Portugal");
+        assert_eq!(idioma_de_locale("en_US.UTF-8"), "português do Brasil");
+        assert_eq!(idioma_de_locale("es_AR.utf8"), "español");
+        assert_eq!(idioma_de_locale("de_DE@euro"), "Deutsch");
+        assert_eq!(idioma_de_locale("ja_JP.UTF-8"), "português do Brasil");
+        assert_eq!(idioma_de_locale(""), "português do Brasil");
+    }
+}
+
+#[cfg(test)]
+mod testes_modelo {
+    use super::*;
+
+    #[test]
+    fn qwen3_4b_vira_instruct() {
+        let mut c = Config { modelo_triagem: "qwen3:4b".into(), modelo_resumo: "qwen3:8b".into(), ..Config::default() };
+        assert!(c.trocar_modelos_que_pensam());
+        assert_eq!(c.modelo_triagem, "qwen3:4b-instruct");
+        assert_eq!(c.modelo_resumo, "qwen3:8b");
+        assert!(!c.trocar_modelos_que_pensam());
+    }
 }

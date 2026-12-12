@@ -239,6 +239,11 @@ summary{cursor:pointer;font-weight:700}
 .form input:focus{border-color:var(--acao-viva);box-shadow:0 0 0 3px #D6E4F3}
 .linha-config{display:flex;align-items:center;gap:10px;padding:9px 2px;color:var(--tx)}
 .linha-config+.linha-config{border-top:1px solid var(--sup)}
+div:has(>.linha-cat)+div:has(>.linha-cat),div:has(>.linha-cat)+div:has(>.form),div:has(>.form)+div:has(>.linha-cat){border-top:1px solid var(--sup)}
+.cat-txt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cat-desc{flex-basis:100%;color:var(--tx3);font-size:13px}
+.cat-prot{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--tx2)}
+#boasvindas select{width:100%;padding:9px 32px 9px 12px;font-size:15px;font-weight:400;border-radius:var(--r-s);background-color:var(--sup2)}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:12px;font-weight:800;color:var(--tx3);padding:0 10px 8px}
 td{padding:10px;border-top:1px solid var(--sup)}
@@ -384,12 +389,24 @@ const IMG_SEMPRE=new Set(JSON.parse(localStorage.getItem("imagens-liberadas")||"
 const imagensDeFora=h=>/<img[^>]+src\s*=\s*["']?\s*(https?:)?\/\//i.test(h)||/url\(\s*["']?\s*(https?:)?\/\//i.test(h)||/background\s*=\s*["']?\s*https?:/i.test(h);
 const TAGS_EMAIL=new Set("a abbr b blockquote br caption center code dd div dl dt em font h1 h2 h3 h4 h5 h6 hr i img li ol p pre s small span strike strong style sub sup table tbody td tfoot th thead tr u ul".split(" "));
 const REMOVER_EMAIL="script iframe frame frameset object embed applet form input button textarea select option link base svg math video audio source track portal";
+function limparEstilo(e){e.textContent=e.textContent.replace(/@import[^;]+;?/gi,"").replace(/expression\s*\([^)]*\)/gi,"").replace(/(?:behavior|-moz-binding)\s*:[^;}]+[;}]?/gi,"")}
+// Só o <body> é percorrido: desembrulhar <html>/<head>/<body> (que não estão em TAGS_EMAIL)
+// faz o navegador recusar no meio e o documento fica vazio. O <head> perde tudo menos
+// os <meta>/<base> de segurança e os <style>.
 function limparDocumentoEmail(d){
-  d.querySelectorAll(REMOVER_EMAIL).forEach(e=>e.remove());
+  d.querySelectorAll(REMOVER_EMAIL).forEach(e=>{if(!e.hasAttribute("data-seguranca"))e.remove()});
   d.querySelectorAll('meta:not([data-seguranca])').forEach(e=>e.remove());
-  d.querySelectorAll("*").forEach(e=>{
+  if(d.head)[...d.head.children].forEach(e=>{if(e.localName==="style")limparEstilo(e);else if(!e.hasAttribute("data-seguranca"))e.remove()});
+  if(!d.body)return;
+  limparAtributos(d,d.body);
+  d.body.querySelectorAll("*").forEach(e=>{
     if(!TAGS_EMAIL.has(e.localName)){e.replaceWith(...e.childNodes);return}
-    if(e.localName==="style")e.textContent=e.textContent.replace(/@import[^;]+;?/gi,"").replace(/expression\s*\([^)]*\)/gi,"").replace(/(?:behavior|-moz-binding)\s*:[^;}]+[;}]?/gi,"");
+    if(e.localName==="style")limparEstilo(e);
+    limparAtributos(d,e);
+    if(e.localName==="a"&&e.hasAttribute("href")){e.setAttribute("target","_blank");e.setAttribute("rel","noopener noreferrer")}
+  });
+}
+function limparAtributos(d,e){
     for(const a of [...e.attributes]){
       const n=a.name.toLowerCase(),v=a.value.trim();
       if(n.startsWith("on")||["srcdoc","formaction","action","nonce","integrity","crossorigin","xmlns"].includes(n)){e.removeAttribute(a.name);continue}
@@ -401,8 +418,6 @@ function limparDocumentoEmail(d){
         if(!ok)e.removeAttribute(a.name);
       }
     }
-    if(e.localName==="a"&&e.hasAttribute("href")){e.setAttribute("target","_blank");e.setAttribute("rel","noopener noreferrer")}
-  });
 }
 function corpoHTML(c){
   const liberado=IMG_SEMPRE.has(c.de)||IMG_AGORA.has(c.gmid);
@@ -940,11 +955,43 @@ async function renderTela(){
       try{await req("/api/categoria",{nome:caminho,descricao:descricao.value});META=await req("/api/meta");toast("Marcador criado");renderTela()}
       catch(e){toast("Não criei: "+e.message)}};
     nome.addEventListener("keydown",ev=>{if(ev.key==="Enter")criar()});
-    const linhas=META.categorias.map(c=>{const[p,filha]=c.split("/");return el("div",{class:"linha-config"},ic("rotulo"),el("span",{style:filha?"padding-left:20px":""},filha?`${p} / ${filha}`:p))});
+    let cats=[];try{cats=await req("/api/categorias")}catch(e){toast("Erro: "+e.message)}
+    if(VISTA.tipo!=="marcadores")return;
+    const depois=async msg=>{META=await req("/api/meta");toast(msg);renderTela();recarregarPastas()};
+    const ORIGEM={gmail:"do Gmail",descoberta:"da IA",ia:"da IA",voce:"sua",fixa:"padrão"};
+    const importar=el("button",{class:"btn",onclick:async ev=>{ev.target.disabled=true;
+      try{const r=await req("/api/categoria/importar",{});await depois(r.importados.length?`Viraram categoria: ${r.importados.join(", ")}`:"Todos os marcadores do Gmail já são categoria")}
+      catch(e){ev.target.disabled=false;toast("Não importei: "+e.message)}}},ic("rotulo"),"Trazer marcadores do Gmail");
+    const linha=c=>{
+      const partes=c.nome.split("/"),fixa=c.nome==="Outros";
+      const ver=()=>el("div",{class:"linha-config linha-cat"},ic("rotulo"),
+        el("div",{class:"cat-txt",style:`padding-left:${(partes.length-1)*20}px`},
+          el("b",{},partes.length>1?el("span",{style:"color:var(--tx3);font-weight:400"},partes.slice(0,-1).join(" / ")+" / "):null,partes[partes.length-1]),
+          el("span",{class:"tag"},ORIGEM[c.origem]||c.origem),
+          c.protegida?el("span",{class:"tag",title:"A IA nunca manda para a lixeira sozinha"},"protegida"):null,
+          el("div",{class:"cat-desc"},c.descricao||"Sem descrição: a IA se guia só pelo nome.")),
+        fixa?null:el("button",{class:"btn fant",onclick:()=>caixa.replaceChildren(editar())},"Editar"),
+        fixa?null:el("button",{class:"btn fant",onclick:apagar},"Apagar"));
+      const editar=()=>{
+        const n=el("input",{value:c.nome,"aria-label":"Nome"}),d=el("input",{value:c.descricao,placeholder:"O que pertence aqui","aria-label":"Descrição"});
+        const p=el("input",{type:"checkbox",id:"prot-"+c.nome,checked:c.protegida});
+        const salvar=async()=>{try{
+            let nomeAtual=c.nome;
+            if(n.value.trim()!==c.nome)nomeAtual=(await req("/api/categoria/renomear",{nome:c.nome,novo:n.value})).nome;
+            if(d.value!==c.descricao)await req("/api/categoria/descrever",{nome:nomeAtual,descricao:d.value});
+            if(p.checked!==c.protegida)await req("/api/categoria/protegida",{nome:nomeAtual,protegida:p.checked});
+            await depois("Categoria salva")}catch(e){toast("Não salvei: "+e.message)}};
+        return el("div",{class:"bloco form"},n,d,el("label",{class:"cat-prot",for:"prot-"+c.nome},p," protegida"),
+          el("button",{class:"btn pri",onclick:salvar},"Salvar"),el("button",{class:"btn",onclick:()=>caixa.replaceChildren(ver())},"Cancelar"))};
+      const apagar=async()=>{
+        if(!confirm(`Apagar a categoria ${c.nome}? Os emails dela passam a contar como Outros aqui, e regras que apontavam para ela ficam sem categoria.`))return;
+        const gmail=confirm(`Apagar também o marcador "${c.nome}" no Gmail?\n\nOK: o marcador some do Gmail. Os emails NÃO são apagados, só perdem esse marcador.\nCancelar: o marcador fica no Gmail, só o Selo deixa de usar.`);
+        try{await req("/api/categoria/apagar",{nome:c.nome,gmail});await depois("Categoria apagada")}catch(e){toast("Não apaguei: "+e.message)}};
+      const caixa=el("div",{},ver());return caixa};
     return ler.replaceChildren(el("div",{class:"tela"},el("h1",{},"Marcadores"),
-      el("p",{class:"sub"},"Crie categorias e subcategorias. Elas aparecem como marcadores quando um email recebe essa classificação."),
+      el("p",{class:"sub"},"Cada categoria é um marcador no Gmail. A IA usa o nome e a descrição para decidir onde cada email vai; renomear ou apagar aqui mexe no marcador do Gmail também."),
       el("div",{class:"bloco form"},pai,nome,descricao,el("button",{class:"btn pri",onclick:criar},"Criar marcador")),
-      el("div",{class:"bloco"},el("h2",{},"Categorias"),...linhas)));
+      el("div",{class:"bloco"},el("div",{style:"display:flex;align-items:center;gap:12px"},el("h2",{style:"flex:1"},"Categorias"),importar),...cats.map(linha))));
   }
   if(t==="resumo"){
     let r;try{r=await req("/api/resumo")}catch(e){r={nome:null}}
@@ -991,6 +1038,10 @@ async function renderTela(){
         el("div",{},el("b",{style:"font-size:16px;margin-top:6px"},s.modelo||"—"),el("span",{},"modelo local"))),
       el("div",{class:"tarefas"},
         el("div",{class:"bloco form"},catReprocessar,tarefaCategoria),
+        (()=>{const s=el("select",{class:"sel","aria-label":"Idioma da IA",onchange:async ev=>{
+            try{const r=await req("/api/idioma",{idioma:ev.target.value});toast("A IA passa a escrever em "+r.idioma)}catch(e){toast("Não salvei: "+e.message)}}});
+          req("/api/configuracao").then(c=>s.replaceChildren(...c.idiomas.map(i=>el("option",{value:i,selected:i===c.idioma},i)))).catch(()=>{});
+          return el("div",{class:"bloco form"},el("b",{},ic("ia"),"Idioma da IA"),s,el("span",{style:"color:var(--tx2)"},"Resumos, explicações e categorias novas saem neste idioma."))})(),
         tarefa("triar","play","Triar agora","Classifica os emails dos últimos 3 dias.",{dias:3,limite:150}),
         tarefa("triar","todos","Triar a caixa toda","Separa toda a caixa de entrada em categorias, criando novas se precisar. Demora; retoma de onde parou.",{tudo:true}),
         tarefa("triar","rotulo","Triar Outros de novo","Reclassifica tudo que a IA pôs em Outros, na caixa e arquivado. O que você corrigiu fica como está.",{outros:true}),
@@ -1051,7 +1102,7 @@ function boasVindas(cfg){return new Promise(pronto=>{
   const erro=el("div",{class:"erro",role:"alert"});
   const salvar=el("button",{class:"btn pri",type:"submit"},"Entrar");
   const form=el("form",{class:"caixa",onsubmit:async ev=>{ev.preventDefault();erro.textContent="";salvar.disabled=true;salvar.textContent="Testando o login…";
-      try{const r=await req("/api/configurar",{email:$("#bv-email").value,senha:$("#bv-senha").value,nome:$("#bv-nome").value,perfil:$("#bv-perfil").value});
+      try{const r=await req("/api/configurar",{email:$("#bv-email").value,senha:$("#bv-senha").value,nome:$("#bv-nome").value,perfil:$("#bv-perfil").value,idioma:$("#bv-idioma").value});
         const av=avisoOllama(r);
         if(!av){fundo.remove();pronto();return}
         form.replaceChildren(el("img",{src:"/marca.svg",width:56,height:56,alt:""}),el("h1",{},"Conta conectada"),av,
@@ -1068,6 +1119,9 @@ function boasVindas(cfg){return new Promise(pronto=>{
     el("label",{for:"bv-perfil"},"Sobre você (opcional)"),
     el("textarea",{id:"bv-perfil",placeholder:"Ex.: Sou professora de química e faço mestrado na UFRGS."},cfg.perfil||""),
     el("div",{class:"dica"},"Uma ou duas frases ajudam a IA a reconhecer o que é trabalho, estudo ou pessoal."),
+    el("label",{for:"bv-idioma"},"Idioma da IA"),
+    el("select",{id:"bv-idioma",class:"sel"},(cfg.idiomas||[]).map(i=>el("option",{value:i,selected:i===cfg.idioma},i))),
+    el("div",{class:"dica"},"Resumos, explicações e categorias novas saem neste idioma, mesmo quando o email está em outro."),
     erro,el("div",{class:"fim"},salvar));
   const fundo=el("div",{id:"boasvindas"},form);document.body.append(fundo);$("#bv-email").focus()})}
 (async()=>{

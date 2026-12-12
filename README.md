@@ -31,7 +31,12 @@ a IA sem trocar de ferramenta. Roda como app desktop ou no navegador. Um binári
 ## Funcionalidades
 
 - **Triagem com IA local:** cada email ganha categoria e ação (manter, arquivar, lixeira), aplicadas
-  como marcadores do Gmail. Subcategorias são suas (`Compras/Notas fiscais`, `Finanças/Faturas`).
+  como marcadores do Gmail.
+- **Categorias do seu correio:** nada vem pronto. Na primeira triagem, os marcadores que você já tinha
+  no Gmail viram categorias e a IA lê remetentes e assuntos recentes para criar as outras. Na tela
+  Marcadores você renomeia, descreve, protege ou apaga cada uma, e o marcador do Gmail acompanha.
+- **No seu idioma:** resumos, explicações e categorias novas saem no idioma que você escolhe na
+  primeira abertura (português, inglês, espanhol, francês, alemão ou italiano).
 - **Aprende com você:** lê as mudanças que você fez no Gmail e cada correção vira regra por remetente
   ou `@domínio`.
 - **Travas de segurança:** categorias protegidas nunca vão para a lixeira pela IA; lixeira duvidosa vira
@@ -62,7 +67,7 @@ Quem prefere o terminal pode rodar `selo configurar`.
 | Memória do computador | Modelo escolhido | Observação |
 |---|---|---|
 | 16 GB ou mais | `qwen3:8b` | o mais certeiro |
-| 8 GB | `qwen3:4b` | bom na triagem, cabe com folga |
+| 8 GB | `qwen3:4b-instruct` | bom na triagem, cabe com folga |
 | menos de 8 GB | `qwen3:1.7b` | mais emails caem em Outros |
 
 Placa de vídeo ajuda mas não é obrigatória: sem ela o Ollama roda na CPU, mais devagar. Para trocar o
@@ -76,8 +81,9 @@ no navegador (`selo painel`).
 ### Ajustes no `config.json`
 
 - `perfil`: uma ou duas frases sobre você. A IA usa para separar trabalho, estudos e pessoal.
-- `dominios`: domínios que você já sabe onde vão, como `{"Trabalho e estudos": "minhaempresa.com.br"}`.
+- `dominios`: domínios que você já sabe onde vão, como `{"Trabalho": "minhaempresa.com.br"}`.
 - `protegidas`: categorias que a IA nunca manda para a lixeira sozinha.
+- `idioma`: em que idioma a IA escreve (ex.: `"English"`); vazio segue o do sistema.
 
 A senha fica em `~/.config/selo/credentials` (email na 1ª linha, senha de app na 2ª), legível só pelo
 seu usuário.
@@ -94,6 +100,8 @@ selo triar --tudo                  # a caixa de entrada inteira (retoma de onde 
 selo triar --outros                # tenta de novo o que a IA pôs em Outros (caixa e arquivo)
 selo triar --categoria Compras     # reavalia emails de Compras e pode movê-los para outra categoria
 selo categoria                     # lista categorias; use Pai/Filha para subcategorias
+selo categoria --importar          # traz os seus marcadores do Gmail como categorias
+selo categoria --descobrir         # marcadores + categorias que a IA propõe a partir dos emails recentes
 selo categoria Compras/Notas fiscais "documentos fiscais"
 selo categoria Jogos "Steam, Epic, lojas de jogos"
 selo empresa dominio.com           # o que a pesquisa na web diz do remetente
@@ -124,6 +132,7 @@ para `~/.local/share/selo/`; `$ESCANINHO_DIR` continua aceito.
 | `src/imap.rs` | cliente IMAP do Gmail (X-GM-RAW, X-GM-LABELS, X-GM-THRID) |
 | `src/mime.rs` | cabeçalhos, texto e anexos dos emails |
 | `src/triagem.rs` | categorias, regras, travas de segurança, aplicar no Gmail |
+| `src/descoberta.rs` | categorias que nascem do seu correio; renomear e apagar com o marcador do Gmail |
 | `src/aprendizado.rs` | lê suas mudanças no Gmail e gera regras |
 | `src/codigos.rs` | move códigos de uso único vencidos para a lixeira |
 | `src/resumo.rs` | resumo diário em Markdown |

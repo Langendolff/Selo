@@ -65,6 +65,24 @@ fn chat_uma_vez(modelo: &str, mensagens: &[Msg], schema: Option<&Value>, temp: f
         .into_json()?;
     r["message"]["content"]
         .as_str()
-        .map(str::to_string)
+        .map(sem_raciocinio)
         .context("resposta do Ollama sem texto")
+}
+
+/// Modelos que pensam mesmo com `think: false` mandam o raciocínio antes de `</think>`:
+/// fica só o que vem depois.
+fn sem_raciocinio(t: &str) -> String {
+    match t.rfind("</think>") {
+        Some(i) => t[i + "</think>".len()..].trim().to_string(),
+        None => t.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    #[test]
+    fn tira_o_raciocinio() {
+        assert_eq!(super::sem_raciocinio("Okay, let me think...\n</think>\n\nOi, como vai?"), "Oi, como vai?");
+        assert_eq!(super::sem_raciocinio("{\"r\": \"Oi\"}"), "{\"r\": \"Oi\"}");
+    }
 }

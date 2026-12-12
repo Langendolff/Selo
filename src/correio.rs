@@ -472,12 +472,13 @@ impl Correio {
 Os exemplos servem só para o estilo: copie deles o tom, a saudação, a despedida, a assinatura
 e o tamanho típico. Nunca copie dos exemplos o assunto, os fatos ou o conteúdo: são de outras conversas.
 Quando houver rascunho, o email trata exatamente do que o rascunho diz, nem mais nem menos.
-Idioma: o do rascunho, se houver; senão o da conversa; senão português do Brasil.
+Idioma: o do rascunho, se houver; senão o da conversa; senão {}.
 Nunca invente fatos, datas, valores, links ou compromissos. Onde faltar algo que só ele sabe,
 deixe um marcador entre colchetes, como [horário], para ele completar.
 Seja direto. Sem frases de efeito nem formalidade exagerada, a não ser que a conversa peça.",
             c.nome_curto(),
-            c.perfil_prompt().trim_end()
+            c.perfil_prompt().trim_end(),
+            c.idioma()
         );
         let mut pedido = vec![format!(
             "<exemplos_de_estilo> (outras conversas: use só o jeito de escrever, nunca o conteúdo)\n{ex}\n</exemplos_de_estilo>"

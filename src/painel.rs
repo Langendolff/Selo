@@ -315,6 +315,19 @@ fn api_get(e: &Estado, caminho: &str, q: &HashMap<String, String>) -> Result<Opt
         }
         "/api/configuracao" => crate::primeiro_uso::estado(),
         "/api/meta" => json!({"categorias": categorias()?, "acoes": ACOES}),
+        "/api/categorias" => {
+            let c = Config::carregar()?;
+            let mut v = banco::linhas(
+                &banco::abrir()?,
+                "SELECT nome, COALESCE(descricao,'') descricao, origem FROM categorias ORDER BY nome='Outros', nome",
+                [],
+            )?;
+            for x in &mut v {
+                let protegida = x["nome"].as_str().is_some_and(|n| c.protegida(n));
+                x["protegida"] = protegida.into();
+            }
+            Value::Array(v)
+        }
         "/api/emails" => {
             let horas: i64 = p("horas").parse().unwrap_or(24);
             let desde = if horas > 0 { crate::config::ha(horas) } else { String::new() };
@@ -425,12 +438,46 @@ fn api_post(e: &Estado, caminho: &str, d: &Value) -> Result<Option<Value>> {
             Some(nome) => json!({"ok": true, "nome": nome}),
             None => return Err(ErroUso("nome inválido: 3–30 caracteres por nível e categoria pai existente".into()).into()),
         },
+        "/api/categoria/renomear" => json!({"ok": true, "nome": crate::descoberta::renomear(txt(d, "nome"), txt(d, "novo"))?}),
+        "/api/categoria/descrever" => {
+            crate::descoberta::descrever(txt(d, "nome"), txt(d, "descricao"))?;
+            json!({"ok": true})
+        }
+        "/api/categoria/apagar" => {
+            crate::descoberta::apagar(txt(d, "nome"), d["gmail"].as_bool() == Some(true))?;
+            json!({"ok": true})
+        }
+        "/api/categoria/protegida" => {
+            let nome = txt(d, "nome");
+            if !categorias()?.iter().any(|c| c == nome) {
+                return Err(ErroUso(format!("categoria inexistente: {nome}")).into());
+            }
+            let mut c = Config::carregar()?;
+            c.protegidas.retain(|p| p != nome);
+            if d["protegida"].as_bool() == Some(true) {
+                c.protegidas.push(nome.to_string());
+            }
+            c.salvar()?;
+            json!({"ok": true})
+        }
+        "/api/categoria/importar" => {
+            let mut imap = crate::config::conectar()?;
+            let r = crate::descoberta::importar_marcadores(&banco::abrir()?, &mut imap);
+            imap.sair();
+            json!({"ok": true, "importados": r?})
+        }
+        "/api/idioma" => {
+            let mut c = Config::carregar()?;
+            c.idioma = txt(d, "idioma").trim().to_string();
+            c.salvar()?;
+            json!({"ok": true, "idioma": c.idioma()})
+        }
         "/api/regra/apagar" => {
             triagem::apagar_regra(txt(d, "alvo"))?;
             json!({"ok": true})
         }
         "/api/configurar" => {
-            crate::primeiro_uso::salvar(txt(d, "email"), txt(d, "senha"), txt(d, "nome"), txt(d, "perfil"))?;
+            crate::primeiro_uso::salvar(txt(d, "email"), txt(d, "senha"), txt(d, "nome"), txt(d, "perfil"), txt(d, "idioma"))?;
             crate::primeiro_uso::estado()
         }
         "/api/modo" => {

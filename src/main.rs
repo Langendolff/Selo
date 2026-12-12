@@ -6,6 +6,7 @@ mod banco;
 mod codigos;
 mod config;
 mod correio;
+mod descoberta;
 #[cfg(feature = "desktop")]
 mod desktop;
 mod empresas;
@@ -63,7 +64,16 @@ enum Cmd {
         lixeira: bool,
     },
     /// Lista as categorias, ou cria uma: selo categoria Nome "o que entra nela"
-    Categoria { nome: Option<String>, descricao: Vec<String> },
+    Categoria {
+        nome: Option<String>,
+        descricao: Vec<String>,
+        /// Traz os seus marcadores do Gmail como categorias
+        #[arg(long, conflicts_with_all = ["nome", "descobrir"])]
+        importar: bool,
+        /// Marcadores do Gmail + categorias que a IA propõe a partir dos emails recentes
+        #[arg(long, conflicts_with = "nome")]
+        descobrir: bool,
+    },
     /// Lista marcadores; --migrar-ia converte IA/… em marcadores diretos
     Marcadores {
         #[arg(long)]
@@ -156,12 +166,29 @@ fn rodar(cli: Cli) -> Result<()> {
             }
         }
         Cmd::PedeAcao { executar, limite, modelo, lixeira } => triagem::revisar_pedidos(executar, limite, modelo, lixeira)?,
+        Cmd::Categoria { importar: true, .. } => {
+            let mut imap = config::conectar()?;
+            let r = descoberta::importar_marcadores(&banco::abrir()?, &mut imap);
+            imap.sair();
+            let v = r?;
+            if v.is_empty() {
+                println!("Nenhum marcador novo: todos já são categoria.");
+            } else {
+                println!("Viraram categoria: {}", v.join(", "));
+            }
+        }
+        Cmd::Categoria { descobrir: true, .. } => {
+            let mut imap = config::conectar()?;
+            let r = descoberta::descobrir(&banco::abrir()?, &mut imap);
+            imap.sair();
+            r?;
+        }
         Cmd::Categoria { nome: None, .. } => {
             for (n, d) in triagem::lista_categorias(&banco::abrir()?)? {
                 println!("{n:20} {d}");
             }
         }
-        Cmd::Categoria { nome: Some(nome), descricao } => {
+        Cmd::Categoria { nome: Some(nome), descricao, .. } => {
             let desc = descricao.join(" ");
             match triagem::criar_categoria(&banco::abrir()?, &nome, &desc, false)? {
                 Some(n) => println!("Categoria {n} pronta. A IA passa a usá-la na próxima triagem."),

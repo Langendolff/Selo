@@ -39,12 +39,12 @@ erro() { printf '\033[1;31merro: %s\033[0m\n' "$*" >&2; exit 1; }
 pergunta() {
     [ "$SIM" = 1 ] && return 0
     if [ "$2" = s ]; then op="[S/n]"; else op="[s/N]"; fi
-    if [ -r /dev/tty ] && { exec 3</dev/tty; } 2>/dev/null; then
+    r=""
+    # testa o terminal num subshell: no dash, um `exec` com redirecionamento que falha
+    # derruba o script inteiro, e sem terminal (ssh sem -t, CI) abrir /dev/tty falha
+    if (: </dev/tty) 2>/dev/null; then
         printf '%s %s ' "$1" "$op"
-        read -r r <&3 || r=""
-        exec 3<&-
-    else
-        r=""
+        read -r r </dev/tty || r=""
     fi
     case "${r:-$2}" in s|S|sim|y|Y) return 0 ;; *) return 1 ;; esac
 }
@@ -75,10 +75,13 @@ if ! tem_webkit; then
     elif command -v zypper >/dev/null; then cmd="sudo zypper install -y libwebkit2gtk-4_1-0"
     else cmd=""; fi
     aviso "Falta o WebKitGTK 4.1, que desenha a janela do Selo."
+    # o binário é ligado ao WebKitGTK: sem ele não abre nem o `selo painel`
     if [ -n "$cmd" ] && pergunta "Instalar agora com \`$cmd\`?" s; then
         $cmd </dev/null || erro "não consegui instalar o WebKitGTK; instale e rode de novo."
+    elif [ -n "$cmd" ]; then
+        erro "o Selo precisa do WebKitGTK 4.1 para abrir. Instale com \`$cmd\` e rode o instalador de novo."
     else
-        aviso "Sem ele, use \`selo painel\`, que abre o Selo no navegador."
+        erro "o Selo precisa do WebKitGTK 4.1 para abrir. Instale o pacote webkit2gtk 4.1 da sua distro e rode o instalador de novo."
     fi
 fi
 
@@ -122,7 +125,7 @@ azul "Selo $("$BIN/selo" --version | cut -d' ' -f2) instalado em $BIN/selo"
 # ---------- Ollama e o modelo ----------
 mem_gb=$(awk '/^MemTotal:/ {printf "%d", $2/1024/1024}' /proc/meminfo)
 if [ "$mem_gb" -ge 14 ]; then MODELO="qwen3:8b"
-elif [ "$mem_gb" -ge 7 ]; then MODELO="qwen3:4b"
+elif [ "$mem_gb" -ge 7 ]; then MODELO="qwen3:4b-instruct"
 else MODELO="qwen3:1.7b"; fi
 
 if ! command -v ollama >/dev/null; then

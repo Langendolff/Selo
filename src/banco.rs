@@ -39,19 +39,18 @@ pub fn abrir() -> Result<Connection> {
     {
         return Err(e.into());
     }
-    // as categorias de fábrica entram no banco novo; as criadas pela IA ou por você ficam junto.
-    // Num banco que já tem categorias só a descrição das de fábrica acompanha o código:
+    // Banco novo começa só com "Outros": as categorias vêm dos seus marcadores do Gmail e do
+    // que a IA acha no seu correio antes da primeira triagem (descoberta.rs).
+    // Bancos de antes disso têm as de fábrica; só a descrição delas acompanha o código,
     // assim uma categoria que você renomeou ou apagou não volta sozinha.
-    let novo = !contar_bool(&con, "SELECT COUNT(*) FROM categorias");
-    for (i, (nome, desc)) in crate::triagem::CATEGORIAS.iter().enumerate() {
-        if novo {
-            con.execute(
-                "INSERT OR IGNORE INTO categorias VALUES (?,?,'fixa',?)",
-                rusqlite::params![nome, desc, format!("0000-{i:02}")],
-            )?;
-        } else {
-            con.execute("UPDATE categorias SET descricao=?2 WHERE nome=?1 AND origem='fixa'", rusqlite::params![nome, desc])?;
-        }
+    if !contar_bool(&con, "SELECT COUNT(*) FROM categorias") {
+        con.execute(
+            "INSERT OR IGNORE INTO categorias VALUES ('Outros',?,'fixa','0000-99')",
+            [crate::triagem::DESCRICAO_OUTROS],
+        )?;
+    }
+    for (nome, desc) in crate::triagem::CATEGORIAS {
+        con.execute("UPDATE categorias SET descricao=?2 WHERE nome=?1 AND origem='fixa'", rusqlite::params![nome, desc])?;
     }
     // IA era o marcador pai do sistema; o nome de categoria fica explícito para liberar esse rótulo.
     con.execute("UPDATE emails SET categoria='Inteligência artificial' WHERE categoria='IA'", [])?;

@@ -19,6 +19,8 @@ pub fn estado() -> Value {
         "email": config::credenciais().map(|(u, _)| u).unwrap_or_default(),
         "nome": c.nome_remetente,
         "perfil": c.perfil,
+        "idioma": c.idioma(),
+        "idiomas": config::IDIOMAS.iter().map(|(_, n)| *n).collect::<Vec<_>>(),
         "modelo": c.modelo_triagem,
         "ollama": ollama,
         "modelo_ok": modelo_ok,
@@ -41,8 +43,9 @@ fn modelos_instalados(c: &Config) -> (bool, Vec<String>) {
     (true, nomes)
 }
 
-/// Testa o login no Gmail e, se entrar, grava credenciais, nome e perfil.
-pub fn salvar(email: &str, senha: &str, nome: &str, perfil: &str) -> Result<()> {
+/// Testa o login no Gmail e, se entrar, grava credenciais, nome, perfil e idioma da IA
+/// (vazio fica o do sistema).
+pub fn salvar(email: &str, senha: &str, nome: &str, perfil: &str, idioma: &str) -> Result<()> {
     let (email, senha) = (email.trim(), senha.trim().replace(' ', ""));
     if !email.contains('@') {
         bail!("email inválido");
@@ -56,6 +59,8 @@ pub fn salvar(email: &str, senha: &str, nome: &str, perfil: &str) -> Result<()> 
     let mut c = Config::carregar().unwrap_or_default();
     c.nome_remetente = nome.trim().to_string();
     c.perfil = perfil.trim().to_string();
+    // grava o idioma por extenso, para não mudar sozinho se o LANG do sistema mudar
+    c.idioma = if idioma.trim().is_empty() { c.idioma() } else { idioma.trim().to_string() };
     c.salvar()
 }
 
@@ -71,9 +76,12 @@ pub fn interativo() -> Result<()> {
     println!("\nUma ou duas frases sobre você ajudam a IA a separar melhor.");
     println!("Ex.: \"Sou professora de química numa escola estadual e faço mestrado na UFRGS.\"");
     let perfil = perguntar("Sobre você (opcional)", &c.perfil)?;
+    let nomes: Vec<&str> = config::IDIOMAS.iter().map(|(_, n)| *n).collect();
+    println!("\nIdioma em que a IA escreve resumos e explicações ({}).", nomes.join(", "));
+    let idioma = perguntar("Idioma da IA", &c.idioma())?;
     print!("\nTestando o login no Gmail… ");
     std::io::stdout().flush()?;
-    salvar(&email, &senha, &nome, &perfil)?;
+    salvar(&email, &senha, &nome, &perfil, &idioma)?;
     println!("entrou.");
     let e = estado();
     if e["ollama"] != true {

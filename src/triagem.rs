@@ -16,6 +16,10 @@ use crate::config::{self, Config, Modo};
 use crate::imap::{Imap, rotulo_q};
 use crate::{banco, ia, mime};
 
+pub const DESCRICAO_OUTROS: &str = "o que não encaixa em nenhuma outra categoria";
+
+/// As categorias de fábrica das versões até a 0.2. Instalação nova não ganha mais estas
+/// (as categorias nascem do seu correio); bancos antigos seguem recebendo as descrições.
 pub const CATEGORIAS: &[(&str, &str)] = &[
     ("Pessoal", "pessoas escrevendo diretamente para você (amigos, família, contatos)"),
     ("Trabalho e estudos", "trabalho, escola ou faculdade: colegas, chefia, professores, disciplinas, eventos, editais"),
@@ -34,7 +38,7 @@ pub const CATEGORIAS: &[(&str, &str)] = &[
     ("Inteligência artificial", "serviços de inteligência artificial (Anthropic/Claude, OpenAI/ChatGPT, Manus, DeepL, ElevenLabs)"),
     ("Apps e ferramentas", "contas de apps e programas do dia a dia (conta Google, Microsoft, Proton, Firefox, VPN, Zotero, Waze, apps de saúde e agenda), incluindo códigos de login e alertas de segurança dessas contas"),
     ("Cursos", "cursos online, plataformas de ensino, idiomas, certificados (Coursera, Alura, Udemy)"),
-    ("Outros", "o que não encaixa acima"),
+    ("Outros", DESCRICAO_OUTROS),
 ];
 
 pub const ACOES: &[&str] = &["manter", "arquivar", "lixeira"];
@@ -54,7 +58,7 @@ pub fn categorias() -> Result<Vec<String>> {
 }
 
 /// Para comparar nomes: minúsculo, sem acento, sem espaço extra.
-fn chave(s: &str) -> String {
+pub(crate) fn chave(s: &str) -> String {
     s.to_lowercase()
         .chars()
         .map(|c| match c {
@@ -75,6 +79,13 @@ fn chave(s: &str) -> String {
 /// Cria (ou acha, se já existe com outra grafia) uma categoria. Uma barra separa pai e filha.
 /// `pela_ia` respeita o limite de categorias novas; você cria quantas quiser.
 pub fn criar_categoria(con: &Connection, nome: &str, descricao: &str, pela_ia: bool) -> Result<Option<String>> {
+    criar_categoria_com(con, nome, descricao, if pela_ia { "ia" } else { "voce" })
+}
+
+/// Como `criar_categoria`, com a origem explícita: "ia" (criada no meio da triagem, conta no
+/// limite), "voce", ou "descoberta" (a leva inicial que a IA propõe numa instalação nova).
+pub fn criar_categoria_com(con: &Connection, nome: &str, descricao: &str, origem: &str) -> Result<Option<String>> {
+    let pela_ia = origem == "ia";
     let partes: Vec<String> = nome.split('/').map(|p| p.trim().split_whitespace().collect::<Vec<_>>().join(" ")).collect();
     if !(1..=2).contains(&partes.len())
         || partes.iter().any(|p| p.chars().count() < 3 || p.chars().count() > 30 || p.chars().any(|c| "\\\"'<>[]{}".contains(c)) || chave(p) == "nova")
@@ -97,7 +108,7 @@ pub fn criar_categoria(con: &Connection, nome: &str, descricao: &str, pela_ia: b
     }
     con.execute(
         "INSERT INTO categorias VALUES (?,?,?,?)",
-        params![limpo, descricao.trim(), if pela_ia { "ia" } else { "voce" }, config::agora()],
+        params![limpo, descricao.trim(), origem, config::agora()],
     )?;
     Ok(Some(limpo))
 }
@@ -362,6 +373,21 @@ fn prompt_sistema(con: &Connection, lista: &[(String, String)]) -> Result<String
         })?
         .collect::<Result<_, _>>()?;
     let ex = if ex.is_empty() { "(ainda nenhuma)".to_string() } else { ex.join("\n") };
+    let idioma = c.idioma();
+    // dicas que citam categorias de fábrica só valem onde elas existem
+    // (numa instalação nova as categorias são as que a IA descobriu no correio)
+    let tem = |n: &str| lista.iter().any(|(k, _)| k == n);
+    let mut dicas: Vec<&str> = vec![];
+    if tem("Dev e nuvem") && tem("Apps e ferramentas") {
+        dicas.push("Google Play de desenvolvedor = Dev e nuvem; app do dia a dia = Apps e ferramentas.");
+    }
+    if tem("Compras/Notas fiscais") {
+        dicas.push("Compras/Notas fiscais só pode ser usada se este email tiver evidência fiscal no assunto, corpo ou anexo (NF-e/NFe, nota fiscal, DANFE, chave de acesso, documento fiscal ou XML). Domínio da loja, histórico do remetente, regra aprendida e PDF genérico não são evidência; sem isso use Compras.");
+    }
+    if tem("Compras") && tem("Finanças") {
+        dicas.push("Entrega concluída e rastreio de pedido = Compras/arquivar. Alerta de acesso de banco = Finanças/manter.");
+    }
+    let dicas = if dicas.is_empty() { String::new() } else { dicas.join("\n") + "\n" };
     Ok(format!(
         "Você faz a triagem do email pessoal de {nome}.
 {perfil}
@@ -370,11 +396,10 @@ Categorias:
 {cats}
 \"Outros\" é o último recurso: se dá para saber o ramo de quem mandou (pelo domínio, pelo nome,
 pela pesquisa ou pelo conteúdo), use a categoria desse ramo. Termos de uso, política de
-privacidade e aviso de conta de um serviço vão para a categoria do serviço (Google Play de
-desenvolvedor = Dev e nuvem; app do dia a dia = Apps e ferramentas).
+privacidade e aviso de conta de um serviço vão para a categoria do serviço.
 Prefira sempre uma categoria da lista. Só quando nenhuma serve bem e esse tipo de email
 vai se repetir (um hobby, um curso, viagens, jogos), responda categoria \"{NOVA}\" com
-nova_categoria (1 a 3 palavras, em português, genérica, como \"Jogos\" ou \"Viagens\";
+nova_categoria (1 a 3 palavras, em {idioma}, genérica, como \"Jogos\" ou \"Viagens\";
 nunca o nome de uma empresa) e nova_descricao (que tipo de email entra nela).
 
 Ações:
@@ -383,22 +408,21 @@ Ações:
 - lixeira: propaganda e ruído sem valor futuro (ofertas, marketing, notificações repetitivas de redes sociais).
 Na dúvida entre duas ações, escolha a mais conservadora (manter > arquivar > lixeira).
 Seja consistente: se já há decisões anteriores para o mesmo remetente e o email é do mesmo tipo, repita a decisão.
-Compras/Notas fiscais só pode ser usada se este email tiver evidência fiscal no assunto, corpo ou anexo (NF-e/NFe, nota fiscal, DANFE, chave de acesso, documento fiscal ou XML). Domínio da loja, histórico do remetente, regra aprendida e PDF genérico não são evidência; sem isso use Compras.
-Entrega concluída e rastreio de pedido = Compras/arquivar. Alerta de acesso de banco = Finanças/manter.
-Quando vier \"Quem é a empresa\", use isso para saber o ramo do remetente e escolher a categoria
-(uma loja de roupa é Compras, um app é Apps e ferramentas, uma corretora é Finanças).
+{dicas}Quando vier \"Quem é a empresa\", use isso para saber o ramo do remetente e escolher a categoria
+da lista que corresponde a esse ramo (uma loja vai para a de compras, um banco para a de finanças).
 Se a pesquisa descreve uma plataforma de envio de email ou marketing, quem escreve é o cliente dela:
 guie-se pelo nome do remetente e pelo conteúdo.
 Quando vier \"Domínio conhecido\", use essa categoria, salvo se o email for claramente outro assunto.
 
 precisa_acao = true só se o email pede algo dele (responder, pagar, enviar documento, prazo).
 Alertas automáticos (vagas, newsletters, avisos de login, entregas) não pedem ação, salvo se disserem que algo está errado.
-resumo: uma frase curta em português do que o email diz.
+resumo: uma frase curta do que o email diz.
 motivo: por que essa categoria e essa ação, em poucas palavras.
 pedido: se precisa_acao, o que ele precisa fazer, começando pelo verbo e com prazo, valor ou
 documento quando o email disser (ex.: \"Pagar o boleto de R$ 120 até 12/12\", \"Responder à Ana
 se pode na quinta\"). Se precisa_acao = false, pedido fica vazio.
 confianca: de 0 a 1.
+Escreva resumo, motivo, pedido e nova_descricao sempre em {idioma}, mesmo quando o email está em outro idioma.
 
 Correções recentes de {nome} (aprenda com elas):
 {ex}",
@@ -441,10 +465,13 @@ fn sobre_remetente(con: &Connection, e: &Email) -> String {
     if let Some(h) = historico_dominio(con, &base) {
         s += &format!("Categorias que outros emails deste domínio ({base}) já receberam: {h}\n");
     }
-    if !automatico(&e.remetente, e.unsub) && crate::empresas::categoria_semente(&base).is_none() {
+    // a lista de fábrica só serve se você tem a categoria que ela cita
+    let semente = crate::empresas::categoria_semente(&base)
+        .filter(|c| lista_categorias(con).is_ok_and(|l| l.iter().any(|(n, _)| n == c)));
+    if !automatico(&e.remetente, e.unsub) && semente.is_none() {
         return s;
     }
-    if let Some(c) = crate::empresas::categoria_semente(&base) {
+    if let Some(c) = semente {
         s += &format!("Domínio conhecido, costuma ser da categoria: {c}\n");
     }
     match crate::empresas::descrever(con, &e.dominio) {
@@ -463,8 +490,10 @@ fn classificar(con: &Connection, modelo: &str, e: &Email, nesta_rodada: &[String
         .collect::<Result<_, _>>()?;
     let ant: Vec<String> = nesta_rodada.iter().chain(&hist).take(3).cloned().collect();
     let h = if ant.is_empty() { "nenhum".to_string() } else { ant.join(", ") };
+    // o idioma de novo no fim: modelo pequeno tende a responder no idioma do email
+    let idioma = Config::carregar().unwrap_or_default().idioma();
     let user = format!(
-        "De: {} <{}>\nAssunto: {}\nLista com descadastro: {}\nDecisões anteriores para este remetente: {h}\n{}\n{}",
+        "De: {} <{}>\nAssunto: {}\nLista com descadastro: {}\nDecisões anteriores para este remetente: {h}\n{}\n{}\n\n(resumo, motivo e pedido em {idioma})",
         e.nome,
         e.remetente,
         e.assunto,
@@ -752,6 +781,10 @@ pub fn triar(alvo: Option<Alvo>, limite: Option<usize>) -> Result<()> {
         return Err(ErroUso(format!("categoria inexistente: {nome}")).into());
     }
     let mut imap = config::conectar()?;
+    // instalação nova: as categorias nascem dos seus marcadores e do seu correio
+    if crate::descoberta::precisa(&con) {
+        crate::descoberta::descobrir(&con, &mut imap)?;
+    }
     let pasta = pasta_do_alvo(&mut imap, &alvo)?;
     let emails = buscar_inbox(&mut imap, &pasta, &alvo, limite.unwrap_or(c.limite), &con, c.modo)?;
     // o Gmail derruba conexão parada; a IA leva minutos, então cada lote abre a sua
